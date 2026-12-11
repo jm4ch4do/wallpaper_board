@@ -3,19 +3,19 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import CurrentMission from "../components/CurrentMission.astro";
 import CardsRow from "../components/CardsRow.astro";
-import TailwindRoadmapPanel from "../components/TailwindRoadmapPanel.astro";
+import CompletedTasksPanel from "../components/CompletedTasksPanel.astro";
 import FooterStats from "../components/FooterStats.astro";
-import LongList2Panel from "../components/LongList2Panel.astro";
+import DisplaySwitch from "../components/DisplaySwitch.astro";
 import { projectCards, extraCards } from "../data/projectCards";
-import { accentSteps } from "../data/longList2Steps";
 ---
 
 <BaseLayout>
+    <DisplaySwitch href="/wide-display" label="STANDARD DISPLAY" />
     <!-- Outer frame: sits between the page background and the panels -->
-    <div class="rounded-xl bg-[#000A1C]/60 p-[40px]">
-        <!-- Main container: 2322x996, sized to its panels -->
+    <div class="flex justify-center rounded-xl bg-[#000A1C]/60 p-[40px]">
+        <!-- Main container: 1920x996, sized to its panels -->
         <main
-            class="flex h-[996px] w-[2322px] gap-[20px] bg-[#000A1C]/60 text-slate-300"
+            class="flex h-[996px] w-[1920px] gap-[20px] bg-[#000A1C]/60 text-slate-300"
         >
             <!-- ============ Left + center group ============ -->
             <div class="flex flex-col gap-[20px]">
@@ -30,20 +30,13 @@ import { accentSteps } from "../data/longList2Steps";
                         <CardsRow items={extraCards} />
                     </section>
 
-                    <!-- PANEL 2: TAILWIND COURSE ROADMAP -->
-                    <TailwindRoadmapPanel />
+                    <!-- PANEL 2: COMPLETED TASKS -->
+                    <CompletedTasksPanel />
                 </div>
 
                 <!-- FOOTER stats bar -->
                 <FooterStats />
             </div>
-
-            <!-- PANEL 3: AMERICAN ACCENT MASTERY (382 x full height) -->
-            <LongList2Panel
-                title="AMERICAN ACCENT MASTERY"
-                items={accentSteps}
-                footerText="Sections 12-15 to follow ..."
-            />
         </main>
     </div>
 </BaseLayout>

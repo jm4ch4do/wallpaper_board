@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
-/* Fixed 3440x1440 board canvas */
+/* Fixed 3440px-wide board canvas; height fits the board so no empty band remains */
 body {
     width: 3440px;
-    height: 1440px;
     margin: 0;
     background-color: #010e23;
     display: flex;

@@ -1,0 +1,19 @@
+{
+  "name": "Wallpaper Board Dashboard",
+  "version": "1.0.0",
+  "description": "An interactive dashboard displaying development progress, tasks, and projects - powered by Astro",
+  "author": "jm4ch4do",
+  "thumbnail": "thumbnail.png",
+  "preview": "index.html",
+  "settings": [
+    {
+      "id": "theme",
+      "label": "Theme",
+      "type": "select",
+      "default": "dark",
+      "options": [
+        { "value": "dark", "label": "Dark" }
+      ]
+    }
+  ]
+}

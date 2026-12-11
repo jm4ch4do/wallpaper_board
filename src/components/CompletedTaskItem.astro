@@ -1,0 +1,13 @@
+---
+import type { CompletedTask } from '../data/completedTasks';
+
+const { label, date, index } = Astro.props as CompletedTask & { index: number };
+---
+
+<div class="flex items-center gap-3 rounded-lg border border-[#22314d] p-2 pr-3">
+    <p class="min-w-0 flex-1 truncate text-sm text-slate-200">{index}. {label}</p>
+    <div class="flex flex-none items-center gap-2">
+        <span class="h-4 border-l border-slate-600"></span>
+        <span class="text-xs text-slate-400">{date}</span>
+    </div>
+</div>

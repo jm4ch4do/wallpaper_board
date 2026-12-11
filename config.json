@@ -1,0 +1,22 @@
+{
+  "wallpaper": {
+    "name": "Wallpaper Board Dashboard",
+    "author": "jm4ch4do",
+    "version": "1.0.0",
+    "entry": "dist/index.html",
+    "preview": "dist/index.html",
+    "width": 1920,
+    "height": 1080,
+    "settings": {
+      "fullscreen": true,
+      "transparency": false,
+      "fixedSize": false
+    }
+  },
+  "api": {
+    "version": "1.0",
+    "features": [
+      "basic"
+    ]
+  }
+}
