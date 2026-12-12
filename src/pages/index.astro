@@ -3,16 +3,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import CurrentMission from "../components/CurrentMission.astro";
 import CardsRow from "../components/CardsRow.astro";
-import CompletedTasksPanel from "../components/CompletedTasksPanel.astro";
+import TodoListPanel from "../components/TodoListPanel.astro";
 import FooterStats from "../components/FooterStats.astro";
 import DisplaySwitch from "../components/DisplaySwitch.astro";
+import BoardFrame from "../components/BoardFrame.astro";
 import { projectCards, extraCards } from "../data/projectCards";
 ---
 
 <BaseLayout>
-    <DisplaySwitch href="/wide-display" label="STANDARD DISPLAY" />
-    <!-- Outer frame: sits between the page background and the panels -->
-    <div class="flex justify-center rounded-xl bg-[#000A1C]/60 p-[40px]">
+    <DisplaySwitch to="wide" label="STANDARD DISPLAY" />
+    <BoardFrame>
         <!-- Main container: 1920x996, sized to its panels -->
         <main
             class="flex h-[996px] w-[1920px] gap-[20px] bg-[#000A1C]/60 text-slate-300"
@@ -30,13 +30,13 @@ import { projectCards, extraCards } from "../data/projectCards";
                         <CardsRow items={extraCards} />
                     </section>
 
-                    <!-- PANEL 2: COMPLETED TASKS -->
-                    <CompletedTasksPanel />
+                    <!-- PANEL 2: TODO LIST -->
+                    <TodoListPanel />
                 </div>
 
                 <!-- FOOTER stats bar -->
                 <FooterStats />
             </div>
         </main>
-    </div>
+    </BoardFrame>
 </BaseLayout>

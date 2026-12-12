@@ -4,6 +4,5 @@ npm run dev  // build and and local preview
 
 
 
-# After editing your dashboard
-npm run build          # Rebuild your project
-npm run package-octos  # Create new .zip file
+# After editing your dashboard (Sucrose wallpaper)
+npm run build   # Rebuild, then re-add dist\index.html in Sucrose (it copies the folder)

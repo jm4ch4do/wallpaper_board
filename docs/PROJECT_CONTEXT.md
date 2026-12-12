@@ -8,7 +8,9 @@ Fixed-size (3440x1440) dark dashboard "Wallpaper Board", built with Astro 7 + Ta
 - `npm run build` — outputs `dist/`. Required for changes to show up when opening `dist/index.html` directly.
 - `npm run preview` — serve the build.
 
-`dist/index.html` is opened via `file://`. `astro.config.mjs` has an `astro:build:done` hook that rewrites root-absolute `href`/`src` to `./...`. Do not remove it and do not add root-absolute asset URLs that bypass it (e.g. in JS-generated markup).
+`dist/index.html` is opened via `file://` and also served by static servers (Sucrose). The build is **flat** (`build.format: 'file'` in `astro.config.mjs`): `index.html`, `wide-display.html`, `app.js`, `todo.js` and `_astro/` all sit side by side, so every path is a plain relative path. `astro.config.mjs` has an `astro:build:done` hook that rewrites root-absolute `href`/`src` to `./...` in the top-level HTML files. Do not remove it and do not add root-absolute asset URLs that bypass it (e.g. in JS-generated markup).
+
+Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`), which uses the dev routes (`/`, `/wide-display`) in `npm run dev` and `./index.html` / `./wide-display.html` in the build. Never link to a folder-style URL such as `./wide-display`: Astro's dev server resolves it, but static servers do not (this caused "File not found" on the desktop).
 
 ## Architecture: data -> components -> page
 
@@ -16,10 +18,15 @@ Fixed-size (3440x1440) dark dashboard "Wallpaper Board", built with Astro 7 + Ta
 | --- | --- | --- |
 | Data | `src/data/*.ts` | Typed arrays that drive every repeated list. Each file exports an interface + the data. |
 | Components | `src/components/*.astro` | One visual block each, or a small reusable item. Receive data as props. |
-| Page | `src/pages/index.astro` | Composes the whole dashboard with fixed pixel sizes. |
-| Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/app.js` (`is:inline`, `defer`). |
+| Page | `src/pages/index.astro`, `wide-display.astro` | Compose the dashboard with fixed pixel sizes, inside the shared `BoardFrame`. |
+| Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/app.js` and `public/todo.js` (`is:inline`, `defer`). |
 | Styles | `src/style.css` | Tailwind import, body canvas size, reusable classes (`.dot`, `.sq`, `.section-title`, ...). |
-| Client JS | `public/app.js` | Vanilla JS: lecture toggle + progress ring. Copied verbatim to `dist/`. |
+| Client JS | `public/app.js`, `public/todo.js` | Vanilla JS, copied verbatim to `dist/`. `app.js`: lecture toggle, progress ring, card/accent squares. `todo.js`: TODO LIST toggle / delete / add. |
+
+### Shared components
+
+- `BoardFrame` — the outer frame between the page background and `<main>`; both pages use it.
+- `DisplaySwitch` — the fixed bottom-right link to the other page (see above).
 
 ### Page layout (`index.astro`)
 
@@ -39,6 +46,7 @@ Fixed-size (3440x1440) dark dashboard "Wallpaper Board", built with Astro 7 + Ta
 | `roadmapSteps.ts` | `roadmapSteps` | `TailwindRoadmapPanel` -> `RoadmapStepItem` |
 | `accentSteps.ts` | `accentSteps` | `AccentMasteryPanel` -> `AccentStepItem` |
 | `footerStats.ts` | `footerStats`, `footerQuote` | `FooterStats` |
+| `todoList.ts` | `todoGroups` (group keys/titles, display order), `todoTasks` | `TodoListPanel` -> `TodoGroup` -> `TodoItem` |
 
 `Header` and `ProgressRing` have no list data. `ProgressRing` exposes `data-progress-ring` / `data-progress-circumference`, which `app.js` reads.
 
@@ -50,7 +58,7 @@ Fixed-size (3440x1440) dark dashboard "Wallpaper Board", built with Astro 7 + Ta
 - **Change a panel's layout or size / reorder panels**: edit `index.astro` or that panel's component. Sizes are fixed px values; keep the total within the 2322x1252 `<main>`.
 - **Add a new data-driven block**: create `src/data/x.ts` (interface + array), an item component and a panel component in `src/components/`, then import it in `index.astro`.
 - **Shared styles**: add reusable classes to `src/style.css`; otherwise use Tailwind utilities inline.
-- **Interactive behavior**: edit `public/app.js`. It relies on `data-*` hooks and class names (`data-lecture-toggle`, `data-lecture-count`, `data-progress-ring`, `.dot`, `.dot-on`, `.w-7`, `text-slate-400/200`). If you rename those in components or CSS, update `app.js` too.
+- **Interactive behavior**: edit `public/app.js` (lectures, progress ring, squares) or `public/todo.js` (TODO LIST). They rely on `data-*` hooks and class names (`data-lecture-toggle`, `data-lecture-count`, `data-progress-ring`, `.dot`, `.dot-on`, `.w-7`, `text-slate-400/200` for `app.js`; `data-todo-*` for `todo.js`). If you rename those in components or CSS, update the script too.
 - **Static text with no data file** (titles, header): edit the component directly.
 
 ## Behavior notes
@@ -59,6 +67,35 @@ Fixed-size (3440x1440) dark dashboard "Wallpaper Board", built with Astro 7 + Ta
 - The initial active state comes from `active` in `lectures.ts`, rendered by `LectureBullet`.
 - Clicking a progress square in a project card toggles it between empty and filled states and updates the card's counter.
 - Footer stats and the roadmap/accent progress are static values from data files, not computed from lectures.
+- The TODO LIST panel has a fixed size (it takes the height of the left column). Its content sits in an absolutely positioned box (`absolute inset-5`), so adding many tasks never stretches the layout. The "TODO LIST" title stays pinned and the groups live in a `data-todo-scroll` container with `overflow-y-auto` (thin scrollbar), so extra tasks are reached by scrolling (mouse wheel). Adding a task scrolls it into view (`scrollIntoView({ block: 'nearest' })` in `todo.js`). Do not make the container size itself from its content, or the layout will stretch again.
+
+## Desktop wallpaper engine: Sucrose
+
+The board runs on the desktop with **[Sucrose Wallpaper Engine](https://github.com/Taiizor/Sucrose)**. It needs **keyboard input**: the "+" button in each TODO LIST group shows a text box for a new task name, and many engines only forward the mouse. Typing into that text box has been confirmed to work in Sucrose.
+
+### Setup
+
+1. In Sucrose's Portal, create a **Web** wallpaper and point it at `dist/index.html` (run `npm run build` first). Sucrose copies the whole folder that contains the entry file, so use the root `dist/index.html`. The build is flat, so `wide-display.html` is copied with it and the display switch between the two pages works (it needs the explicit `.html` file links; see "Commands" above).
+2. Check `Settings -> Wallpaper -> Input Mode` is `MouseKeyboard` (the default).
+3. **Turn on `Settings -> Wallpaper -> Hide desktop icons`.** Sucrose forwards key presses to the page but they also reach Windows Explorer, which treats them as desktop typing: letters jump to (select) the icon starting with that letter and Enter launches it. A page cannot block that, and Sucrose has no setting to swallow the keys, so with icons visible, typing a task name can open applications. With the icons hidden there is nothing to select. (Alternatives considered: emptying the Desktop folders, an AutoHotkey script to discard desktop keystrokes, or a standalone window app. None were needed.)
+4. Click the desktop background (not an icon) before typing.
+5. After changing the project, run `npm run build` and re-create the wallpaper (the copy is a snapshot). A **Url** wallpaper pointing at the dev server (`http://localhost:4321/`) is the alternative for live editing.
+
+### Engines that were tried and dropped
+
+| Engine | Why it was dropped |
+| --- | --- |
+| Octos | Forwards only mouse input to the wallpaper (WebView2 cannot receive key input). Keyboard support is an open feature request ([underpig1/octos#12](https://github.com/underpig1/octos/issues/12)); the latest release (v1.0.0, Aug 2025) predates the one keyboard commit, and on `master` the keyboard hook is disabled. Typing into the task text box did nothing on the desktop, while it works in a normal browser. |
+| Lively Wallpaper | It has a keyboard option (`Settings -> Wallpaper -> Interaction -> Wallpaper Input -> Keyboard`) but stopped working for the project owner at some point, so it was not reliable. |
+| Wallpaper Engine | Not an option: its docs state web wallpapers never receive `keydown`/`keyup`, so users cannot type into text fields. |
+
+The Octos packaging that used to live in this repo (`manifest.json`, `config.json`, `OCTOS_INTEGRATION.md`, `scripts/package-octos.js`, the `package-octos` npm script and the `archiver` dev dependency) was removed. Do not re-add engine-specific packaging unless the engine changes again.
+
+### Notes
+
+- The browser (`npm run dev`) always works for typing; only the desktop engines can be a problem. Do not "fix" the text box in code for this reason.
+- Tasks added or deleted in the TODO LIST are not saved. A reload (or an engine restart) resets them to `src/data/todoList.ts`.
+- If Sucrose ever stops working, a fallback is to run the dashboard as a standalone borderless window pinned to the bottom of the desktop: a normal window receives keyboard input without any input forwarding.
 
 ## Conventions
 

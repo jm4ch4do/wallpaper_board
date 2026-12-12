@@ -4,24 +4,24 @@ Visual map of the Standard Display (`src/pages/index.astro`) as it looks on scre
 
 ```text
 +-- <main> 1920 x 996 -------------------------------------------------------------------------------------------------------+
-| +-- <section> MY CRM (1444 px) -----------------------------------------------+ +-- <CompletedTasksPanel> ---------------+ |
-| | <Header>                                                                    | | TAILWIND COURSE ROADMAP                | |
+| +-- <section> MY CRM (1444 px) -----------------------------------------------+ +-- <TodoListPanel> ---------------------+ |
+| | <Header>                                                                    | | TODO LIST                              | |
 | | =  MY CRM              DEVELOPER JOURNEY />                                 | |                                        | |
-| |    Learn. Build. Grow.  |  Create beautiful user interfaces.                | | [cal] Completed This Week         2  v | |
-| |    tailwindcss | UTILITY-FIRST CSS FRAMEWORK | 3x3 dot grid                 | |   1. Introduction               Nov 08 | |
-| |                                                                             | |   2. Fundamentals Part 1        Nov 08 | |
+| |    Learn. Build. Grow.  |  Create beautiful user interfaces.                | | [cal] Today                       2  v | |
+| |    tailwindcss | UTILITY-FIRST CSS FRAMEWORK | 3x3 dot grid                 | |   [v] 1. Introduction                  | |
+| |                                                                             | |   [ ] 2. Fundamentals Part 1           | |
 | | <CurrentMission>  data: lectures.ts                                         | |                                        | |
-| | +-- <CurrentMission> -----------------------------------------------------+ | | [cal] Completed This Month        4  v | |
-| | | (T)  CURRENT MISSION                                                    | | |   1. Fundamentals Part 2        Nov 03 | |
-| | | TAILWIND CSS FROM SCRATCH                                               | | |   2. Development Environment    Nov 01 | |
-| | | 11 LECTURES - ~12h 30m                                                  | | |   3. Mini Project               Nov 01 | |
-| | | Learn the core utility classes that power every Tailwind project.       | | |   4. Clipboard Website          Nov 01 | |
+| | +-- <CurrentMission> -----------------------------------------------------+ | | [cal] This Week                   4  v | |
+| | | (T)  CURRENT MISSION                                                    | | |   [v] 1. Fundamentals Part 2           | |
+| | | TAILWIND CSS FROM SCRATCH                                               | | |   [ ] 2. Development Environment       | |
+| | | 11 LECTURES - ~12h 30m                                                  | | |   [v] 3. Mini Project                  | |
+| | | Learn the core utility classes that power every Tailwind project.       | | |   [ ] 4. Clipboard Website             | |
 | | |                                                                         | | |                                        | |
-| | | *  1. Introduction    o  6. P1 - Clipboard Website                      | | | [cal] Earlier                     4  v | |
-| | | *  2. Fundamentals P1 o  7. P2 - Loopstudios Website                    | | |   1. Loopstudios Website        Oct 28 | |
-| | | *  3. Fundamentals P2 o  8. P3 - Shortly Website                        | | |   2. Shortly Website            Oct 25 | |
-| | | *  4. Dev Environment o  9. P4 - Testimonial Grid Project               | | |   3. Testimonial Grid Website   Oct 24 | |
-| | | o  5. Mini-Projects   o 10. P5 - Fylo Website + Color                   | | |   4. Design of VMPlatforms      Oct 20 | |
+| | | *  1. Introduction    o  6. P1 - Clipboard Website                      | | | [cal] Later                       4  v | |
+| | | *  2. Fundamentals P1 o  7. P2 - Loopstudios Website                    | | |   [v] 1. Loopstudios Website           | |
+| | | *  3. Fundamentals P2 o  8. P3 - Shortly Website                        | | |   [ ] 2. Shortly Website               | |
+| | | *  4. Dev Environment o  9. P4 - Testimonial Grid Project               | | |   [ ] 3. Testimonial Grid Website      | |
+| | | o  5. Mini-Projects   o 10. P5 - Fylo Website + Color                   | | |   [ ] 4. Design of VMPlatforms         | |
 | | |                             Picker                                      | | |                                        | |
 | | |                       o 11. P5 - Bookmark Manager Website               | | |                                        | |
 | | |                                                                         | | |                                        | |
@@ -72,19 +72,21 @@ Visual map of the Standard Display (`src/pages/index.astro`) as it looks on scre
                                                                                                 +----------------------------+
 ```
 
-Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming lecture. Cards 5 and 6 are inactive: gray accent, 50% opacity, and a 0 / 0 counter. The switch is fixed to the bottom-right of the screen. Each completed-task section header is a toggle: its arrow collapses or expands the rows below it.
+Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming lecture. Cards 5 and 6 are inactive: gray accent, 50% opacity, and a 0 / 0 counter. The switch is fixed to the bottom-right of the screen. Each todo-list section header is a toggle: its arrow collapses or expands the rows below it.
 
 ## Component map
 
 | Component | Used in | Data file | Renders |
 |-----------|---------|-----------|---------|
 | `DisplaySwitch` | `index.astro`, `wide-display.astro` | none (props) | Fixed bottom-right link to the other page |
+| `BoardFrame` | `index.astro`, `wide-display.astro` | none | Outer frame around `<main>` (slot) |
 | `Header` | `index.astro`, `wide-display.astro` | none | Title, subtitle, tagline, tailwindcss badge |
 | `CurrentMission` | `index.astro`, `wide-display.astro` | `lectures.ts` | Current mission, lecture columns, progress ring |
 | `CardsRow` | `index.astro`, `wide-display.astro` | `projectCards.ts` | Two rows of project cards |
 | `ProjectCardItem` | inside `CardsRow` | `projectCards.ts` | One project card (`active` drives color and opacity) |
-| `CompletedTasksPanel` | `index.astro` | `completedTasks.ts` | Completed tasks grouped by week, month, and earlier |
-| `CompletedTaskItem` | inside `CompletedTasksPanel` | `completedTasks.ts` | One completed task row |
+| `TodoListPanel` | `index.astro` | `todoList.ts` | Panel shell: pinned title, scrolling list of groups |
+| `TodoGroup` | inside `TodoListPanel` | `todoList.ts` (`todoGroups`, `todoTasks`) | One group: header (title, "+", counter, arrow), its rows, new-task input |
+| `TodoItem` | inside `TodoGroup` | `todoList.ts` | One todo row (drag handle, `[v]`/`[ ]` checkbox, label, trash icon) |
 | `FooterStats` | `index.astro`, `wide-display.astro` | `footerStats.ts` | Four stats and the quote |
 
 The wide layout is documented in [WIDE_WIREFRAME.md](./WIDE_WIREFRAME.md).

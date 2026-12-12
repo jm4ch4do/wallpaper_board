@@ -7,14 +7,14 @@ import TailwindRoadmapPanel from "../components/TailwindRoadmapPanel.astro";
 import FooterStats from "../components/FooterStats.astro";
 import LongList2Panel from "../components/LongList2Panel.astro";
 import DisplaySwitch from "../components/DisplaySwitch.astro";
+import BoardFrame from "../components/BoardFrame.astro";
 import { projectCards, extraCards } from "../data/projectCards";
 import { accentSteps } from "../data/longList2Steps";
 ---
 
 <BaseLayout>
-    <DisplaySwitch href="/" label="WIDE DISPLAY" />
-    <!-- Outer frame: sits between the page background and the panels -->
-    <div class="flex justify-center rounded-xl bg-[#000A1C]/60 p-[40px]">
+    <DisplaySwitch to="standard" label="WIDE DISPLAY" />
+    <BoardFrame>
         <!-- Main container: 2322x996, sized to its panels -->
         <main
             class="flex h-[996px] w-[2322px] gap-[20px] bg-[#000A1C]/60 text-slate-300"
@@ -47,5 +47,5 @@ import { accentSteps } from "../data/longList2Steps";
                 footerText="Sections 12-15 to follow ..."
             />
         </main>
-    </div>
+    </BoardFrame>
 </BaseLayout>

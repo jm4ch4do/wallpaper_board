@@ -5,6 +5,11 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+    // Flat output (index.html + wide-display.html) so every page sits next to app.js and _astro/,
+    // and can link to the other page with a plain file path (works from file:// and any static server).
+    build: {
+        format: 'file',
+    },
     vite: {
         plugins: [tailwindcss()],
     },

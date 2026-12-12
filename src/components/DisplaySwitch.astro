@@ -1,14 +1,21 @@
 ---
+type Page = 'standard' | 'wide';
+
 interface Props {
-    href: string;
+    to: Page;
     label: string;
 }
 
-const { href, label } = Astro.props;
+const { to, label } = Astro.props;
+
+// The dev server routes are '/' and '/wide-display'; the static build is flat files next to each other.
+const hrefs: Record<Page, string> = import.meta.env.DEV
+    ? { standard: '/', wide: '/wide-display' }
+    : { standard: './index.html', wide: './wide-display.html' };
 ---
 
 <a
-    href={href}
+    href={hrefs[to]}
     class="fixed right-4 bottom-4 z-50 rounded-md border border-[#868D9D] bg-[#000A1C] px-3 py-1.5 text-xs font-semibold tracking-widest text-slate-300 hover:text-white"
 >
     {label}

@@ -1,0 +1,22 @@
+---
+import TodoGroup from './TodoGroup.astro';
+import TodoItem from './TodoItem.astro';
+import { todoGroups, todoTasks } from '../data/todoList';
+---
+
+<aside class="relative w-[456px] flex-none rounded-[11px] border border-[#868D9D] bg-[#000A1C]">
+    <!-- Absolutely positioned so the content never sets the panel's height; the title stays pinned and the groups scroll -->
+    <div class="absolute inset-5 flex flex-col overflow-clip">
+        <p class="mb-[17px] text-[18px] leading-6 font-medium tracking-[0.02em] text-[#5fa7ec]">TODO LIST</p>
+        <div
+            data-todo-scroll
+            class="flex min-h-0 flex-1 flex-col gap-[23.5px] overflow-y-auto"
+        >
+            {todoGroups.map(({ key, title }) => <TodoGroup title={title} tasks={todoTasks.filter((task) => task.group === key)} />)}
+        </div>
+        <!-- Blueprint for rows added in the browser (todo.js clones it) -->
+        <template data-todo-row-template>
+            <TodoItem label="" done={false} index={0} />
+        </template>
+    </div>
+</aside>
