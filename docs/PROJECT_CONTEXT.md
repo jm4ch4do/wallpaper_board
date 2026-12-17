@@ -17,11 +17,11 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | Layer | Location | Role |
 | --- | --- | --- |
 | Data | `src/data/*.ts` | Typed arrays that drive every repeated list. Each file exports an interface + the data. |
-| Components | `src/components/*.astro` | One visual block each, or a small reusable item. Receive data as props. |
+| Components | `src/components/*.astro`, `src/components/<name>/` | One visual block each, or a small reusable item. Receive data as props. Blocks with several parts get a folder: `src/components/<name>/index.astro` is the root (pages import it), with its parts beside it. See the component folder convention under Conventions. |
 | Page | `src/pages/index.astro`, `wide-display.astro` | Compose the dashboard with fixed pixel sizes, inside the shared `BoardFrame`. |
-| Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/js/app.js` and `public/js/todo.js` (`is:inline`, `defer`). |
+| Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/js/client/app.client.js` (`is:inline`, `defer`). |
 | Styles | `src/style.css` | Tailwind import, body canvas size, reusable classes (`.dot`, `.sq`, `.section-title`, ...). |
-| Client JS | `src/client/*.ts` → `public/js/*.js` | TypeScript compiled by `tsconfig.client.json` into classic scripts (generated, gitignored). `app.ts`: lecture toggle, progress ring, card/accent squares. `todo.ts`: TODO LIST toggle / delete / add. `todoDrag.ts`: drag-and-drop, loaded by `TodoListPanel.astro` and scoped to its `data-todo-panel` root. |
+| Client JS | `src/**/*.client.ts` → `public/js/**/*.client.js` (mirrors `src/`) | TypeScript compiled by `tsconfig.client.json` into classic scripts (generated, gitignored). Each component keeps its browser scripts in its folder: `src/components/todo/index.client.ts` (toggle / delete / add, group add-button label), `drag.client.ts` (drag-and-drop, scoped to `data-todo-panel`). Reusable `src/components/editable-title/index.client.ts` (hover-pencil inline rename, document-level, binds once per page, emits `editable-title:change`). Page-wide behavior lives in `src/client/app.client.ts` (lecture toggle, progress ring, card/accent squares). Components load their scripts with `<script is:inline src="./js/...">`. |
 
 ### Shared components
 
@@ -46,7 +46,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | `roadmapSteps.ts` | `roadmapSteps` | `TailwindRoadmapPanel` -> `RoadmapStepItem` |
 | `accentSteps.ts` | `accentSteps` | `AccentMasteryPanel` -> `AccentStepItem` |
 | `footerStats.ts` | `footerStats`, `footerQuote` | `FooterStats` |
-| `todoList.ts` | `todoGroups` (group keys/titles, display order), `todoTasks` | `TodoListPanel` -> `TodoGroup` -> `TodoItem` |
+| `todoList.ts` | `todoGroups` (group keys/titles, display order), `todoTasks` | `index.astro` -> `Group.astro` -> `Item.astro` |
 
 `Header` and `ProgressRing` have no list data. `ProgressRing` exposes `data-progress-ring` / `data-progress-circumference`, which `app.js` reads.
 
@@ -58,7 +58,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 - **Change a panel's layout or size / reorder panels**: edit `index.astro` or that panel's component. Sizes are fixed px values; keep the total within the 2322x1252 `<main>`.
 - **Add a new data-driven block**: create `src/data/x.ts` (interface + array), an item component and a panel component in `src/components/`, then import it in `index.astro`.
 - **Shared styles**: add reusable classes to `src/style.css`; otherwise use Tailwind utilities inline.
-- **Interactive behavior**: edit `src/client/app.ts` (lectures, progress ring, squares) or `src/client/todo.ts` (TODO LIST), or `src/client/todoDrag.ts` (drag-and-drop). They rely on `data-*` hooks and class names (`data-lecture-toggle`, `data-lecture-count`, `data-progress-ring`, `.dot`, `.dot-on`, `.w-7`, `text-slate-400/200` for `app.ts`; `data-todo-*` for `todo.ts` and `todoDrag.ts`). If you rename those in components or CSS, update the script too. Run `npm run build:client` (or `dev`/`build`) to regenerate `public/js/`.
+- **Interactive behavior**: component behavior lives in `src/components/<name>/<name>.client.ts`, next to its `.astro` markup. Page-wide behavior (lectures, progress ring, squares) lives in `src/client/app.client.ts`. They rely on `data-*` hooks and class names (`data-lecture-toggle`, `data-lecture-count`, `data-progress-ring`, `.dot`, `.dot-on`, `.w-7`, `text-slate-400/200` for `app.client.ts`; `data-todo-*` for the TODO files). If you rename those in components or CSS, update the script too. Run `npm run build:client` (or `dev`/`build`) to regenerate `public/js/`.
 - **Static text with no data file** (titles, header): edit the component directly.
 
 ## Behavior notes
@@ -67,7 +67,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 - The initial active state comes from `active` in `lectures.ts`, rendered by `LectureBullet`.
 - Clicking a progress square in a project card toggles it between empty and filled states and updates the card's counter.
 - Footer stats and the roadmap/accent progress are static values from data files, not computed from lectures.
-- The TODO LIST panel has a fixed size (it takes the height of the left column). Its content sits in an absolutely positioned box (`absolute inset-5`), so adding many tasks never stretches the layout. The "TODO LIST" title stays pinned and the groups live in a `data-todo-scroll` container with `overflow-y-auto` (thin scrollbar), so extra tasks are reached by scrolling (mouse wheel). Adding a task scrolls it into view (`scrollIntoView({ block: 'nearest' })` in `src/client/todo.ts`). Do not make the container size itself from its content, or the layout will stretch again.
+- The TODO LIST panel has a fixed size (it takes the height of the left column). Its content sits in an absolutely positioned box (`absolute inset-5`), so adding many tasks never stretches the layout. The "TODO LIST" title stays pinned and the groups live in a `data-todo-scroll` container with `overflow-y-auto` (thin scrollbar), so extra tasks are reached by scrolling (mouse wheel). Adding a task scrolls it into view (`scrollIntoView({ block: 'nearest' })` in `src/components/todo/index.client.ts`). Do not make the container size itself from its content, or the layout will stretch again.
 
 ## Desktop wallpaper engine: Sucrose
 
@@ -102,7 +102,15 @@ The Octos packaging that used to live in this repo (`manifest.json`, `config.jso
 - 4-space indentation in `.ts` / `.astro`, single quotes in TS.
 - Comment above each data array: "Edit this list to ... — the component renders straight from it."
 - TypeScript is strict-ish (`tsconfig.json`); keep data typed with the file's interface.
-- Always write new code in TypeScript, never plain JS. Client scripts live in `src/client/*.ts` and compile to `public/js/*.js` via `tsconfig.client.json` (`npm run build:client`, run automatically by `dev` and `build`).
+- Always write new code in TypeScript, never plain JS. Browser scripts are `*.client.ts` files that compile to `public/js/**/*.client.js` via `tsconfig.client.json` (`npm run build:client`, run automatically by `dev` and `build`).
 - Client scripts must not use `import`/`export` (Chrome blocks ES modules on `file://`). Wrap each file in an IIFE and keep its helpers local, since each file is loaded as a classic script.
+- Component folder structure (`src/components/<name>/`, same for every component):
+  - `index.astro`: the root. Pages import this file.
+  - `<Part>.astro`: child parts, PascalCase, next to `index.astro`.
+  - `index.client.ts`: behavior for `index.astro`, loaded by it.
+  - `<part>.client.ts`: behavior for a part, lowercase version of its `.astro` name, loaded by that part.
+  - `<purpose>.client.ts` (e.g. `drag.client.ts`): behavior spanning several parts, named by what it does, loaded by the root.
+  - Load each script with `<script is:inline src="./js/components/<name>/<file>.client.js" defer>`. Use `document.currentScript` to find a part's own root when several instances could interfere.
+- Keep client behavior inside its component folder. Only page-wide behavior goes in `src/client/*.client.ts`.
 - After changes, run `npm run build` to verify.
 - Don't create extra documentation files unless asked; keep `README.md` (user-facing) and this file in sync when structure changes.

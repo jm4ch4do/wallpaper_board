@@ -1,5 +1,5 @@
 // Lecture toggles, progress ring and project/accent squares.
-// Compiled to public/js/app.js by tsconfig.client.json. Wrapped in an IIFE so no names leak into the page.
+// Compiled to public/js/client/app.client.js by tsconfig.client.json. Wrapped in an IIFE so no names leak into the page.
 (() => {
     const requireElement = <T extends Element>(root: ParentNode, selector: string): T => {
         const element = root.querySelector<T>(selector);

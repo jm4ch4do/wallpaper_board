@@ -1,6 +1,6 @@
 // Drag and drop for TODO rows: reorder within a group or move between groups.
-// Loaded by TodoListPanel.astro and scoped to its [data-todo-panel] root.
-// Compiled to public/js/todoDrag.js by tsconfig.client.json. Wrapped in an IIFE so no names leak into the page.
+// Loaded by index.astro and scoped to its [data-todo-panel] root.
+// Compiled to public/js/components/todo/drag.client.js by tsconfig.client.json. Wrapped in an IIFE so no names leak into the page.
 (() => {
     const panel = document.querySelector<HTMLElement>('[data-todo-panel]');
     if (!panel) return;
@@ -25,6 +25,11 @@
 
     panel.addEventListener('dragstart', (event: DragEvent) => {
         if (!(event.target instanceof Element) || !event.dataTransfer) return;
+        // While a row label is being renamed, let the text be selected instead of dragging the row
+        if (event.target.closest('[contenteditable="true"]')) {
+            event.preventDefault();
+            return;
+        }
         const row = event.target.closest<HTMLElement>('[data-done]');
         if (!row) return;
         draggedRow = row;

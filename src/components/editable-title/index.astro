@@ -1,0 +1,33 @@
+---
+// Title text with a pencil that appears on hover. Click the pencil to rename inline.
+// Any element with data-editable-title-root containing data-editable-title and data-editable-title-edit works the same way (TODO rows use this).
+// Typography comes from the caller's `class`; this component only sets the editing look.
+// Emits `editable-title:change` (detail: { text }) on the title when a rename is saved.
+interface Props {
+    text: string;
+    maxLength?: number;
+    class?: string;
+}
+
+const { text, maxLength = 60, class: className } = Astro.props;
+---
+
+<span data-editable-title-root class="group/title flex min-w-0 items-center">
+    <span
+        data-editable-title
+        data-max-length={maxLength}
+        class:list={['min-w-0 truncate rounded-[5px] border border-transparent px-[6px] py-px outline-none data-[editing=true]:border-[#3a6a96] data-[editing=true]:bg-[#0a1a29] data-[editing=true]:text-[#eaf5ff]', className]}
+    >{text}</span>
+    <button
+        type="button"
+        data-editable-title-edit
+        aria-label={`Rename ${text}`}
+        class="ml-2 mr-1 flex size-6 flex-none cursor-pointer items-center justify-center text-[#173e63] opacity-0 transition-opacity hover:text-[#2f6aa3] group-hover/title:opacity-100 focus-visible:opacity-100"
+    >
+        <svg class="size-[14px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+            <path d="m15 5 4 4" />
+        </svg>
+    </button>
+</span>
+<script is:inline src="./js/components/editable-title/index.client.js" defer></script>

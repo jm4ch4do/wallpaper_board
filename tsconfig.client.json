@@ -5,10 +5,10 @@
         "module": "es2020",
         "strict": true,
         "noEmitOnError": true,
-        "rootDir": "src/client",
+        "rootDir": "src",
         "outDir": "public/js",
         "types": []
     },
-    "include": ["src/client/**/*.ts"]
+    "include": ["src/**/*.client.ts"]
 }
 

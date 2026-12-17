@@ -1,8 +1,8 @@
 // TODO LIST behavior: toggle, delete and add tasks.
 // Handlers are delegated from the document so rows added in the browser work without re-binding.
-// Markup hooks (data-todo-*) live in TodoListPanel.astro, TodoGroup.astro and TodoItem.astro.
-// Drag and drop lives in todoDrag.ts, loaded by TodoListPanel.astro.
-// Compiled to public/js/todo.js by tsconfig.client.json. Wrapped in an IIFE so no names leak into the page.
+// Markup hooks (data-todo-*) live in index.astro, Group.astro and Item.astro.
+// Drag and drop lives in drag.client.ts, loaded by index.astro.
+// Compiled to public/js/components/todo/index.client.js by tsconfig.client.json. Wrapped in an IIFE so no names leak into the page.
 (() => {
     const requireElement = <T extends Element>(root: ParentNode, selector: string): T => {
         const element = root.querySelector<T>(selector);
@@ -36,6 +36,7 @@
         const row = templateRow.cloneNode(true) as HTMLElement;
         requireElement<HTMLElement>(row, '[data-todo-label]').textContent = label;
         requireElement<HTMLElement>(row, '[data-todo-toggle]').setAttribute('aria-label', `Mark "${label}" as done`);
+        requireElement<HTMLElement>(row, '[data-editable-title-edit]').setAttribute('aria-label', `Rename ${label}`);
         requireElement<HTMLElement>(row, '[data-todo-delete]').setAttribute('aria-label', `Delete "${label}"`);
         requireElement<HTMLInputElement>(group, '[data-todo-input]').before(row);
         refreshTodoGroup(group);
@@ -83,6 +84,7 @@
 
     document.addEventListener('keydown', (event) => {
         if (!(event.target instanceof Element)) return;
+
         const input = event.target.closest<HTMLInputElement>('[data-todo-input]');
         if (!input) return;
 
@@ -99,5 +101,14 @@
         if (!(event.target instanceof Element)) return;
         const input = event.target.closest<HTMLInputElement>('[data-todo-input]');
         if (input) closeTodoInput(input);
+    });
+
+    // Keep each group's add button label in step with its renamed title
+    document.addEventListener('editable-title:change', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const group = event.target.closest<HTMLDetailsElement>('[data-todo-group]');
+        const add = group?.querySelector<HTMLElement>('[data-todo-add-button]');
+        const text = (event as CustomEvent<{ text: string }>).detail.text;
+        add?.setAttribute('aria-label', `Add task to ${text}`);
     });
 })();

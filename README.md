@@ -48,7 +48,7 @@ This project is component- and data-driven, so most changes don't require touchi
 - **Repeated content** (lecture bullets, project cards, roadmap steps, accent-mastery steps, footer stats, TODO LIST groups and tasks) lives in plain TypeScript data files under `src/data/`. Add, remove, or edit an entry there and the corresponding list re-renders automatically.
 - **Layout/markup** for each visual block lives in typed `.astro` components under `src/components/`.
 - **Page composition** — how components are arranged into the full dashboard — lives in `src/pages/index.astro` (standard) and `src/pages/wide-display.astro` (wide).
-- **Client-side behavior** is written in TypeScript under `src/client/` (`app.ts`: lecture toggles, progress ring, progress squares; `todo.ts`: TODO LIST toggle, delete and add; `todoDrag.ts`: TODO drag-and-drop). `npm run build:client` compiles them to classic scripts in `public/js/`, which work identically in dev and when opening the built file directly.
+- **Client-side behavior** is written in TypeScript, next to the component that owns it. `src/components/todo/` holds `index.client.ts` (TODO LIST toggle, delete and add, group add-button label) and `drag.client.ts` (drag-and-drop). `src/components/editable-title/` is a reusable component with hover-pencil inline rename; its `index.client.ts` binds once per page and emits `editable-title:change`. Page-wide behavior (lecture toggles, progress ring, progress squares) lives in `src/client/app.client.ts`. `npm run build:client` compiles every `src/**/*.client.ts` to a classic script under `public/js/`, which works identically in dev and when opening the built file directly.
 
 ### Example: adding a lecture bullet
 
@@ -67,10 +67,10 @@ Save, and `npm run dev` (or the next build) picks it up automatically — no mar
 
 - `src/pages/index.astro`, `src/pages/wide-display.astro` — compose the dashboard from components.
 - `src/layouts/BaseLayout.astro` — the shared `<html>`/`<head>`/`<body>` shell and stylesheet import.
-- `src/components/*.astro` — one component per visual block (header, current mission, cards row, roadmap panels, TODO LIST panel, footer, accent mastery) plus small reusable pieces (bullet, card, roadmap/accent step, todo group/item, board frame, display switch).
+- `src/components/*.astro` — one component per visual block (header, current mission, cards row, roadmap panels, footer, accent mastery) plus small reusable pieces (bullet, card, roadmap/accent step, board frame, display switch). Blocks with several parts get a folder following the convention in `docs/PROJECT_CONTEXT.md`: the TODO LIST lives in `src/components/todo/` (`index.astro`, `Group.astro`, `Item.astro`).
 - `src/data/*.ts` — typed data lists that drive the repeated content.
 - `src/style.css` — Tailwind import and reusable dashboard styles (dots, squares, section/project titles).
-- `src/client/*.ts` → `public/js/*.js` — TypeScript for the lecture/progress behavior and the TODO LIST (including drag-and-drop), compiled by `tsconfig.client.json` and copied to the build output.
+- `src/**/*.client.ts` → `public/js/**/*.client.js` — TypeScript browser scripts, each in its component folder (TODO files under `src/components/todo/`) plus page-wide `src/client/app.client.ts`, compiled by `tsconfig.client.json` and copied to the build output.
 - `astro.config.mjs` — Tailwind Vite plugin, flat build output, and the relative-asset-path rewrite used for direct file opening.
 
 The lecture bullets are interactive. Clicking a lecture toggles its active state, and the progress graph updates to show the number of active lectures out of the total.

@@ -4,7 +4,7 @@ Visual map of the Standard Display (`src/pages/index.astro`) as it looks on scre
 
 ```text
 +-- <main> 1920 x 996 -------------------------------------------------------------------------------------------------------+
-| +-- <section> MY CRM (1444 px) -----------------------------------------------+ +-- <TodoListPanel> ---------------------+ |
+| +-- <section> MY CRM (1444 px) -----------------------------------------------+ +-- <todo index.astro> ---------------------+ |
 | | <Header>                                                                    | | TODO LIST                              | |
 | | =  MY CRM              DEVELOPER JOURNEY />                                 | |                                        | |
 | |    Learn. Build. Grow.  |  Create beautiful user interfaces.                | | [cal] Today                       2  v | |
@@ -84,9 +84,9 @@ Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming le
 | `CurrentMission` | `index.astro`, `wide-display.astro` | `lectures.ts` | Current mission, lecture columns, progress ring |
 | `CardsRow` | `index.astro`, `wide-display.astro` | `projectCards.ts` | Two rows of project cards |
 | `ProjectCardItem` | inside `CardsRow` | `projectCards.ts` | One project card (`active` drives color and opacity) |
-| `TodoListPanel` | `index.astro` | `todoList.ts` | Panel shell: pinned title, scrolling list of groups |
-| `TodoGroup` | inside `TodoListPanel` | `todoList.ts` (`todoGroups`, `todoTasks`) | One group: header (title, "+", counter, arrow), its rows, new-task input |
-| `TodoItem` | inside `TodoGroup` | `todoList.ts` | One todo row (drag handle, `[v]`/`[ ]` checkbox, label, trash icon) |
+| `index.astro` | `todoList.ts` | Panel root: pinned title, scrolling list of groups |
+| `Group.astro` | inside `index.astro` | One group: header (title, "+", counter, arrow), its rows, new-task input |
+| `Item.astro` | inside `Group.astro` | One todo row (drag handle, `[v]`/`[ ]` checkbox, label, trash icon) |
 | `FooterStats` | `index.astro`, `wide-display.astro` | `footerStats.ts` | Four stats and the quote |
 
 The wide layout is documented in [WIDE_WIREFRAME.md](./WIDE_WIREFRAME.md).
