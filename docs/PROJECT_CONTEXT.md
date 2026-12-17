@@ -8,7 +8,7 @@ Fixed-size (3440x1440) dark dashboard "Wallpaper Board", built with Astro 7 + Ta
 - `npm run build` — outputs `dist/`. Required for changes to show up when opening `dist/index.html` directly.
 - `npm run preview` — serve the build.
 
-`dist/index.html` is opened via `file://` and also served by static servers (Sucrose). The build is **flat** (`build.format: 'file'` in `astro.config.mjs`): `index.html`, `wide-display.html`, `app.js`, `todo.js` and `_astro/` all sit side by side, so every path is a plain relative path. `astro.config.mjs` has an `astro:build:done` hook that rewrites root-absolute `href`/`src` to `./...` in the top-level HTML files. Do not remove it and do not add root-absolute asset URLs that bypass it (e.g. in JS-generated markup).
+`dist/index.html` is opened via `file://` and also served by static servers (Sucrose). The build is **flat** (`build.format: 'file'` in `astro.config.mjs`): `index.html`, `wide-display.html`, `js/` and `_astro/` all sit side by side, so every path is a plain relative path. `astro.config.mjs` has an `astro:build:done` hook that rewrites root-absolute `href`/`src` to `./...` in the top-level HTML files. Do not remove it and do not add root-absolute asset URLs that bypass it (e.g. in JS-generated markup).
 
 Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`), which uses the dev routes (`/`, `/wide-display`) in `npm run dev` and `./index.html` / `./wide-display.html` in the build. Never link to a folder-style URL such as `./wide-display`: Astro's dev server resolves it, but static servers do not (this caused "File not found" on the desktop).
 
@@ -19,9 +19,9 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | Data | `src/data/*.ts` | Typed arrays that drive every repeated list. Each file exports an interface + the data. |
 | Components | `src/components/*.astro` | One visual block each, or a small reusable item. Receive data as props. |
 | Page | `src/pages/index.astro`, `wide-display.astro` | Compose the dashboard with fixed pixel sizes, inside the shared `BoardFrame`. |
-| Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/app.js` and `public/todo.js` (`is:inline`, `defer`). |
+| Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/js/app.js` and `public/js/todo.js` (`is:inline`, `defer`). |
 | Styles | `src/style.css` | Tailwind import, body canvas size, reusable classes (`.dot`, `.sq`, `.section-title`, ...). |
-| Client JS | `public/app.js`, `public/todo.js` | Vanilla JS, copied verbatim to `dist/`. `app.js`: lecture toggle, progress ring, card/accent squares. `todo.js`: TODO LIST toggle / delete / add. Drag-and-drop lives in an inline script inside `TodoListPanel.astro`, scoped to its `data-todo-panel` root. |
+| Client JS | `src/client/*.ts` → `public/js/*.js` | TypeScript compiled by `tsconfig.client.json` into classic scripts (generated, gitignored). `app.ts`: lecture toggle, progress ring, card/accent squares. `todo.ts`: TODO LIST toggle / delete / add. `todoDrag.ts`: drag-and-drop, loaded by `TodoListPanel.astro` and scoped to its `data-todo-panel` root. |
 
 ### Shared components
 
@@ -58,7 +58,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 - **Change a panel's layout or size / reorder panels**: edit `index.astro` or that panel's component. Sizes are fixed px values; keep the total within the 2322x1252 `<main>`.
 - **Add a new data-driven block**: create `src/data/x.ts` (interface + array), an item component and a panel component in `src/components/`, then import it in `index.astro`.
 - **Shared styles**: add reusable classes to `src/style.css`; otherwise use Tailwind utilities inline.
-- **Interactive behavior**: edit `public/app.js` (lectures, progress ring, squares) or `public/todo.js` (TODO LIST). They rely on `data-*` hooks and class names (`data-lecture-toggle`, `data-lecture-count`, `data-progress-ring`, `.dot`, `.dot-on`, `.w-7`, `text-slate-400/200` for `app.js`; `data-todo-*` for `todo.js`). If you rename those in components or CSS, update the script too.
+- **Interactive behavior**: edit `src/client/app.ts` (lectures, progress ring, squares) or `src/client/todo.ts` (TODO LIST), or `src/client/todoDrag.ts` (drag-and-drop). They rely on `data-*` hooks and class names (`data-lecture-toggle`, `data-lecture-count`, `data-progress-ring`, `.dot`, `.dot-on`, `.w-7`, `text-slate-400/200` for `app.ts`; `data-todo-*` for `todo.ts` and `todoDrag.ts`). If you rename those in components or CSS, update the script too. Run `npm run build:client` (or `dev`/`build`) to regenerate `public/js/`.
 - **Static text with no data file** (titles, header): edit the component directly.
 
 ## Behavior notes
@@ -67,7 +67,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 - The initial active state comes from `active` in `lectures.ts`, rendered by `LectureBullet`.
 - Clicking a progress square in a project card toggles it between empty and filled states and updates the card's counter.
 - Footer stats and the roadmap/accent progress are static values from data files, not computed from lectures.
-- The TODO LIST panel has a fixed size (it takes the height of the left column). Its content sits in an absolutely positioned box (`absolute inset-5`), so adding many tasks never stretches the layout. The "TODO LIST" title stays pinned and the groups live in a `data-todo-scroll` container with `overflow-y-auto` (thin scrollbar), so extra tasks are reached by scrolling (mouse wheel). Adding a task scrolls it into view (`scrollIntoView({ block: 'nearest' })` in `todo.js`). Do not make the container size itself from its content, or the layout will stretch again.
+- The TODO LIST panel has a fixed size (it takes the height of the left column). Its content sits in an absolutely positioned box (`absolute inset-5`), so adding many tasks never stretches the layout. The "TODO LIST" title stays pinned and the groups live in a `data-todo-scroll` container with `overflow-y-auto` (thin scrollbar), so extra tasks are reached by scrolling (mouse wheel). Adding a task scrolls it into view (`scrollIntoView({ block: 'nearest' })` in `src/client/todo.ts`). Do not make the container size itself from its content, or the layout will stretch again.
 
 ## Desktop wallpaper engine: Sucrose
 
@@ -102,5 +102,7 @@ The Octos packaging that used to live in this repo (`manifest.json`, `config.jso
 - 4-space indentation in `.ts` / `.astro`, single quotes in TS.
 - Comment above each data array: "Edit this list to ... — the component renders straight from it."
 - TypeScript is strict-ish (`tsconfig.json`); keep data typed with the file's interface.
+- Always write new code in TypeScript, never plain JS. Client scripts live in `src/client/*.ts` and compile to `public/js/*.js` via `tsconfig.client.json` (`npm run build:client`, run automatically by `dev` and `build`).
+- Client scripts must not use `import`/`export` (Chrome blocks ES modules on `file://`). Wrap each file in an IIFE and keep its helpers local, since each file is loaded as a classic script.
 - After changes, run `npm run build` to verify.
 - Don't create extra documentation files unless asked; keep `README.md` (user-facing) and this file in sync when structure changes.

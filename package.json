@@ -4,13 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "build:client": "tsc -p tsconfig.client.json",
+    "dev": "npm run build:client && astro dev",
+    "build": "npm run build:client && astro build",
     "preview": "astro preview"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.3",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2"
   }
 }

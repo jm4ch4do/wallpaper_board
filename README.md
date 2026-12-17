@@ -35,7 +35,7 @@ npm run preview
 
 ## Open Directly
 
-After running `npm run build`, open `dist/index.html` directly in a browser — no server required. The build is flat (`index.html`, `wide-display.html`, `app.js`, `todo.js`, `_astro/` side by side) and rewrites asset URLs to relative paths (via a small `astro:build:done` hook in `astro.config.mjs`), so the stylesheet, scripts and the link between the two pages resolve correctly under `file://` and on any static server.
+After running `npm run build`, open `dist/index.html` directly in a browser — no server required. The build is flat (`index.html`, `wide-display.html`, `js/`, `_astro/` side by side) and rewrites asset URLs to relative paths (via a small `astro:build:done` hook in `astro.config.mjs`), so the stylesheet, scripts and the link between the two pages resolve correctly under `file://` and on any static server.
 
 ## Use as a Desktop Wallpaper
 
@@ -48,7 +48,7 @@ This project is component- and data-driven, so most changes don't require touchi
 - **Repeated content** (lecture bullets, project cards, roadmap steps, accent-mastery steps, footer stats, TODO LIST groups and tasks) lives in plain TypeScript data files under `src/data/`. Add, remove, or edit an entry there and the corresponding list re-renders automatically.
 - **Layout/markup** for each visual block lives in typed `.astro` components under `src/components/`.
 - **Page composition** — how components are arranged into the full dashboard — lives in `src/pages/index.astro` (standard) and `src/pages/wide-display.astro` (wide).
-- **Client-side behavior** lives in plain scripts that work identically in dev and when opening the built file directly: `public/app.js` (lecture toggle clicks, the progress ring, progress squares) and `public/todo.js` (TODO LIST toggle, delete and add).
+- **Client-side behavior** is written in TypeScript under `src/client/` (`app.ts`: lecture toggles, progress ring, progress squares; `todo.ts`: TODO LIST toggle, delete and add; `todoDrag.ts`: TODO drag-and-drop). `npm run build:client` compiles them to classic scripts in `public/js/`, which work identically in dev and when opening the built file directly.
 
 ### Example: adding a lecture bullet
 
@@ -70,7 +70,7 @@ Save, and `npm run dev` (or the next build) picks it up automatically — no mar
 - `src/components/*.astro` — one component per visual block (header, current mission, cards row, roadmap panels, TODO LIST panel, footer, accent mastery) plus small reusable pieces (bullet, card, roadmap/accent step, todo group/item, board frame, display switch).
 - `src/data/*.ts` — typed data lists that drive the repeated content.
 - `src/style.css` — Tailwind import and reusable dashboard styles (dots, squares, section/project titles).
-- `public/app.js`, `public/todo.js` — vanilla JS for the lecture/progress behavior and the TODO LIST; copied verbatim to the build output.
+- `src/client/*.ts` → `public/js/*.js` — TypeScript for the lecture/progress behavior and the TODO LIST (including drag-and-drop), compiled by `tsconfig.client.json` and copied to the build output.
 - `astro.config.mjs` — Tailwind Vite plugin, flat build output, and the relative-asset-path rewrite used for direct file opening.
 
 The lecture bullets are interactive. Clicking a lecture toggles its active state, and the progress graph updates to show the number of active lectures out of the total.
