@@ -4,7 +4,7 @@ import TodoItem from './TodoItem.astro';
 import { todoGroups, todoTasks } from '../data/todoList';
 ---
 
-<aside class="relative w-[456px] flex-none rounded-[11px] border border-[#868D9D] bg-[#000A1C]">
+<aside data-todo-panel class="relative w-[456px] flex-none rounded-[11px] border border-[#868D9D] bg-[#000A1C]">
     <!-- Absolutely positioned so the content never sets the panel's height; the title stays pinned and the groups scroll -->
     <div class="absolute inset-5 flex flex-col overflow-clip">
         <p class="mb-[17px] text-[18px] leading-6 font-medium tracking-[0.02em] text-[#5fa7ec]">TODO LIST</p>
@@ -19,4 +19,82 @@ import { todoGroups, todoTasks } from '../data/todoList';
             <TodoItem label="" done={false} index={0} />
         </template>
     </div>
+    <!-- Drag and drop for rows: reorder within a group or move between groups. Scoped to this panel. -->
+    <script is:inline>
+        (() => {
+            const panel = document.currentScript.closest('[data-todo-panel]');
+            const scroller = panel.querySelector('[data-todo-scroll]');
+            let draggedRow = null;
+            let sourceGroup = null;
+
+            const refreshGroup = (group) => {
+                const rows = [...group.querySelectorAll('[data-done]')];
+                rows.forEach((row, i) => {
+                    row.querySelector('[data-todo-index]').textContent = i + 1;
+                });
+                group.querySelector('[data-todo-count]').textContent = rows.length;
+            };
+
+            panel.addEventListener('dragstart', (event) => {
+                const row = event.target.closest('[data-done]');
+                if (!row) return;
+                draggedRow = row;
+                sourceGroup = row.closest('[data-todo-group]');
+                row.style.opacity = '0.4';
+                event.dataTransfer.effectAllowed = 'move';
+                // Firefox only starts a drag when some data is set
+                event.dataTransfer.setData('text/plain', row.querySelector('[data-todo-label]').textContent);
+            });
+
+            panel.addEventListener('dragover', (event) => {
+                if (!draggedRow) return;
+
+                // Scroll the list when the pointer nears its top or bottom edge
+                const box = scroller.getBoundingClientRect();
+                if (event.clientX >= box.left && event.clientX <= box.right) {
+                    if (event.clientY < box.top + 40) scroller.scrollTop -= 12;
+                    else if (event.clientY > box.bottom - 40) scroller.scrollTop += 12;
+                }
+
+                const group = event.target.closest('[data-todo-group]');
+                if (!group) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+
+                // Hovering a collapsed group opens it so its rows can be targeted
+                if (!group.open) group.open = true;
+
+                const row = event.target.closest('[data-done]');
+                if (row) {
+                    if (row === draggedRow) return;
+                    const rect = row.getBoundingClientRect();
+                    if (event.clientY > rect.top + rect.height / 2) row.after(draggedRow);
+                    else row.before(draggedRow);
+                } else if (event.target.closest('summary')) {
+                    // Over a group title: append to the end of that group
+                    if (draggedRow.closest('[data-todo-group]') !== group) {
+                        group.querySelector('[data-todo-input]').before(draggedRow);
+                    }
+                } else if (!group.querySelector('[data-done]')) {
+                    // Empty group list: place the row there
+                    group.querySelector('[data-todo-input]').before(draggedRow);
+                }
+            });
+
+            panel.addEventListener('drop', (event) => {
+                // Stop browsers from treating the dropped text as a link or navigation
+                if (draggedRow) event.preventDefault();
+            });
+
+            panel.addEventListener('dragend', () => {
+                if (!draggedRow) return;
+                const group = draggedRow.closest('[data-todo-group]');
+                draggedRow.style.opacity = '';
+                refreshGroup(group);
+                if (sourceGroup !== group) refreshGroup(sourceGroup);
+                draggedRow = null;
+                sourceGroup = null;
+            });
+        })();
+    </script>
 </aside>

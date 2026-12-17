@@ -21,7 +21,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | Page | `src/pages/index.astro`, `wide-display.astro` | Compose the dashboard with fixed pixel sizes, inside the shared `BoardFrame`. |
 | Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/app.js` and `public/todo.js` (`is:inline`, `defer`). |
 | Styles | `src/style.css` | Tailwind import, body canvas size, reusable classes (`.dot`, `.sq`, `.section-title`, ...). |
-| Client JS | `public/app.js`, `public/todo.js` | Vanilla JS, copied verbatim to `dist/`. `app.js`: lecture toggle, progress ring, card/accent squares. `todo.js`: TODO LIST toggle / delete / add. |
+| Client JS | `public/app.js`, `public/todo.js` | Vanilla JS, copied verbatim to `dist/`. `app.js`: lecture toggle, progress ring, card/accent squares. `todo.js`: TODO LIST toggle / delete / add. Drag-and-drop lives in an inline script inside `TodoListPanel.astro`, scoped to its `data-todo-panel` root. |
 
 ### Shared components
 

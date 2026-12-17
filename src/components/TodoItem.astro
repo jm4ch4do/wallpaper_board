@@ -6,7 +6,8 @@ const { label, done, index } = Astro.props as TodoTask & { index: number };
 
 <div
     data-done={done ? 'true' : 'false'}
-    class="group/row flex h-[34px] items-center gap-[12px] rounded-[7px] border border-[#1b3146] bg-[#0a1a29] pr-[12px] pl-[10px]"
+    draggable="true"
+    class="group/row flex h-[34px] cursor-grab select-none items-center gap-[12px] rounded-[7px] border border-[#1b3146] bg-[#0a1a29] pr-[12px] pl-[10px]"
 >
     <svg class="h-[15px] w-[10px] flex-none text-[#6b7b8b]" viewBox="0 0 10 15" fill="currentColor" aria-hidden="true">
         <circle cx="2.5" cy="2.5" r="1.5" />

@@ -1,6 +1,7 @@
 // TODO LIST behavior: toggle, delete and add tasks.
 // Handlers are delegated from the document so rows added in the browser work without re-binding.
 // Markup hooks (data-todo-*) live in TodoListPanel.astro, TodoGroup.astro and TodoItem.astro.
+// Drag and drop lives in TodoListPanel.astro.
 
 const refreshTodoGroup = (group) => {
     const rows = [...group.querySelectorAll('[data-done]')];
