@@ -1,6 +1,8 @@
+import type { CardTone } from '../components/project-card/templates';
+
 export interface ProjectCard {
     iconNumber: string;
-    accent: 'cyan' | 'purple' | 'gray';
+    accent: CardTone;
     title: string;
     meta: string;
     description: string;
@@ -8,7 +10,6 @@ export interface ProjectCard {
     squares: string[];
     statLabel?: string; // Auto-calculated from squares if not provided
     highlighted?: boolean;
-    active?: boolean;
 }
 
 import { parseSquares } from '../utils';
@@ -17,7 +18,7 @@ import { parseSquares } from '../utils';
 export const projectCards: ProjectCard[] = [
     {
         iconNumber: '1',
-        accent: 'cyan',
+        accent: 'blue',
         title: 'TAILWIND WALLPAPER',
         meta: '9 COMMITS\u00A0\u00A0~10 hours',
         description: 'Start putting your knowledge to practice with these tailwindcss mini-projects',
@@ -42,11 +43,11 @@ export const projectCards: ProjectCard[] = [
     },
 ];
 
-// Second card row: first card reuses the old ENGLISH EVERY DAY content; the rest are new.
+// Cards after the first row. Each row is a flex row, so cards refit when one moves between rows.
 export const extraCards: ProjectCard[] = [
     {
         iconNumber: '4',
-        accent: 'purple',
+        accent: 'amber',
         title: 'ENGLISH EVERY DAY',
         meta: '11 SECTIONS\u00A0\u00A0~10h',
         description: "Don't miss a single day without practicing english pronunciation",
@@ -54,12 +55,11 @@ export const extraCards: ProjectCard[] = [
     },
     {
         iconNumber: '5',
-        accent: 'cyan',
+        accent: 'green',
         title: 'GOAL NOT SET',
         meta: '5 TASKS\u00A0\u00A0~3 hours',
         description: 'Track and organize code tasks efficiently',
         squares: parseSquares('XXXX OOOOOO'),
-        active: false,
     },
     {
         iconNumber: '6',
@@ -68,7 +68,16 @@ export const extraCards: ProjectCard[] = [
         meta: 'COMING SOON',
         description: 'Not active yet — Get comfortable with the Composition API and reactivity',
         squares: parseSquares('OOOOOO'),
-        active: false,
     },
 
 ];
+
+// Template for cards added with the "+" tile. Gray, so it starts inactive.
+export const blankCard: ProjectCard = {
+    iconNumber: '0',
+    accent: 'gray',
+    title: 'GOAL NOT SET',
+    meta: 'COMING SOON',
+    description: 'Not active yet',
+    squares: parseSquares('OOOOOO'),
+};

@@ -8,12 +8,33 @@
 
     const isEditing = (title: HTMLElement): boolean => title.getAttribute('contenteditable') === 'true';
 
+    // Multiline titles keep their line breaks, which innerText reports and textContent drops
+    const readText = (title: HTMLElement): string =>
+        title.dataset.multiline === 'true' ? (title.innerText ?? '') : (title.textContent ?? '');
+
+    // Rendered line count of a multiline title, from its height and line-height
+    const linesOf = (title: HTMLElement): number => {
+        const style = getComputedStyle(title);
+        const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        return Math.round((title.scrollHeight - padding) / parseFloat(style.lineHeight));
+    };
+
+    const placeCaretAtEnd = (title: HTMLElement): void => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        range.collapse(false);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+    };
+
     const titleFrom = (target: EventTarget | null): HTMLElement | null =>
         target instanceof Element ? target.closest<HTMLElement>('[data-editable-title]') : null;
 
     const startEdit = (title: HTMLElement): void => {
         // Remember the saved text so Escape can restore it
-        title.dataset.savedText = title.textContent ?? '';
+        title.dataset.savedText = readText(title);
+        title.dataset.lastValid = title.dataset.savedText;
         title.setAttribute('contenteditable', 'true');
         title.dataset.editing = 'true';
         title.focus();
@@ -26,7 +47,7 @@
 
     const finishEdit = (title: HTMLElement, save: boolean): void => {
         const maxLength = Number(title.dataset.maxLength) || 60;
-        const text = (title.textContent ?? '').trim().slice(0, maxLength);
+        const text = readText(title).trim().slice(0, maxLength);
         title.textContent = save && text ? text : (title.dataset.savedText ?? '');
         title.removeAttribute('contenteditable');
         delete title.dataset.editing;
@@ -67,6 +88,12 @@
         if (!title || !isEditing(title)) return;
         event.stopPropagation();
 
+        if (event.key === 'Enter' && title.dataset.multiline === 'true') {
+            // Enter and Shift+Enter add a line; saving happens on blur. No new line once the limit is reached
+            if (linesOf(title) >= Number(title.dataset.maxLines)) event.preventDefault();
+            return;
+        }
+
         if (event.key === 'Enter') {
             event.preventDefault();
             title.blur();
@@ -76,6 +103,19 @@
             title.blur();
         }
     }, true);
+
+    // Typing or pasting that wraps past the line limit is undone, so the text never grows the card
+    document.addEventListener('input', (event) => {
+        const title = titleFrom(event.target);
+        if (!title || !isEditing(title) || title.dataset.multiline !== 'true') return;
+
+        if (linesOf(title) > Number(title.dataset.maxLines)) {
+            title.innerText = title.dataset.lastValid ?? '';
+            placeCaretAtEnd(title);
+        } else {
+            title.dataset.lastValid = readText(title);
+        }
+    });
 
     document.addEventListener('focusout', (event) => {
         const title = titleFrom(event.target);

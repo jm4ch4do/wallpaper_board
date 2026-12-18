@@ -1,0 +1,28 @@
+---
+interface Props {
+    squares: string[];
+}
+
+const { squares } = Astro.props;
+
+// Filled and empty squares take their colour from the card's --tone variable
+const mapSquareVariant = (variant: string) => {
+    if (variant === "e") return "e-tone";
+    if (variant === "f") return "f-tone";
+    return "";
+};
+---
+
+<div class="flex min-w-0 flex-1 gap-2" data-project-card-squares>
+    {
+        squares.map((variant, index) => (
+            <span
+                class:list={["sq", "cursor-pointer", mapSquareVariant(variant)]}
+                data-square-index={index}
+                data-square-state={
+                    variant === "" || variant === "e" ? "empty" : "filled"
+                }
+            />
+        ))
+    }
+</div>

@@ -6,23 +6,29 @@
 interface Props {
     text: string;
     maxLength?: number;
+    /** Wraps long text (descriptions) instead of truncating it to one line. */
+    multiline?: boolean;
+    /** Most lines a multiline title can show or be edited to. */
+    maxLines?: number;
     class?: string;
 }
 
-const { text, maxLength = 60, class: className } = Astro.props;
+const { text, maxLength = 60, multiline = false, maxLines = 3, class: className } = Astro.props;
 ---
 
-<span data-editable-title-root class="group/title flex min-w-0 items-center">
+<span data-editable-title-root class:list={['group/title flex min-w-0', multiline ? 'items-start' : 'items-center']}>
     <span
         data-editable-title
         data-max-length={maxLength}
-        class:list={['min-w-0 truncate rounded-[5px] border border-transparent px-[6px] py-px outline-none data-[editing=true]:border-[#3a6a96] data-[editing=true]:bg-[#0a1a29] data-[editing=true]:text-[#eaf5ff]', className]}
+        data-multiline={multiline ? "true" : undefined}
+        data-max-lines={multiline ? maxLines : undefined}
+        class:list={['min-w-0 rounded-[5px] border border-transparent px-[6px] py-px outline-none data-[editing=true]:border-[#3a6a96] data-[editing=true]:bg-[#0a1a29] data-[editing=true]:text-[#eaf5ff]', multiline ? 'whitespace-pre-line break-words' : 'truncate', className]}
     >{text}</span>
     <button
         type="button"
         data-editable-title-edit
         aria-label={`Rename ${text}`}
-        class="ml-2 mr-1 flex size-6 flex-none cursor-pointer items-center justify-center text-[#173e63] opacity-0 transition-opacity hover:text-[#2f6aa3] group-hover/title:opacity-100 focus-visible:opacity-100"
+        class="ml-0 mr-0 flex size-5 flex-none cursor-pointer items-center justify-center text-[#173e63] opacity-0 transition-opacity hover:text-[#2f6aa3] group-hover/title:opacity-100 focus-visible:opacity-100"
     >
         <svg class="size-[14px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />

@@ -1,0 +1,35 @@
+---
+interface Props {
+    iconNumber: number | string;
+}
+
+const { iconNumber } = Astro.props;
+---
+
+<button
+    type="button"
+    data-palette-toggle
+    aria-label="Change card colour"
+    aria-expanded="false"
+    class="flex-none cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-white/70"
+>
+    <svg viewBox="0 0 100 100" class="size-14">
+        <polygon
+            points="50,4 93,27 93,73 50,96 7,73 7,27"
+            fill="none"
+            stroke-width="4"
+            class="stroke-(--tone)"
+        ></polygon>
+        <text
+            data-card-number
+            x="50"
+            y="64"
+            text-anchor="middle"
+            font-size="38"
+            font-weight="700"
+            class="fill-(--tone)"
+        >
+            {iconNumber}
+        </text>
+    </svg>
+</button>

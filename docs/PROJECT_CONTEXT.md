@@ -21,7 +21,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | Page | `src/pages/index.astro`, `wide-display.astro` | Compose the dashboard with fixed pixel sizes, inside the shared `BoardFrame`. |
 | Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/js/client/app.client.js` (`is:inline`, `defer`). |
 | Styles | `src/style.css` | Tailwind import, body canvas size, reusable classes (`.dot`, `.sq`, `.section-title`, ...). |
-| Client JS | `src/**/*.client.ts` → `public/js/**/*.client.js` (mirrors `src/`) | TypeScript compiled by `tsconfig.client.json` into classic scripts (generated, gitignored). Each component keeps its browser scripts in its folder: `src/components/todo/index.client.ts` (toggle / delete / add, group add-button label), `drag.client.ts` (drag-and-drop, scoped to `data-todo-panel`). Reusable `src/components/editable-title/index.client.ts` (hover-pencil inline rename, document-level, binds once per page, emits `editable-title:change`). Page-wide behavior lives in `src/client/app.client.ts` (lecture toggle, progress ring, card/accent squares). Components load their scripts with `<script is:inline src="./js/...">`. |
+| Client JS | `src/**/*.client.ts` → `public/js/**/*.client.js` (mirrors `src/`) | TypeScript compiled by `tsconfig.client.json` into classic scripts (generated, gitignored). Each component keeps its browser scripts in its folder: `src/components/todo/index.client.ts` (toggle / delete / add, group add-button label), `drag.client.ts` (drag-and-drop, scoped to `data-todo-panel`). Reusable `src/components/editable-title/index.client.ts` (hover-pencil inline rename, document-level, binds once per page, emits `editable-title:change`; `multiline` titles such as card descriptions take Enter/Shift+Enter as line breaks, capped at `maxLines` (default 3) and kept at a fixed card height by a clipped wrapper, and save on click-away). Project cards keep their scripts in `src/components/project-card/`: `index.client.ts` (applies a picked colour: sets `--tone`, inactive state, counter), `squares.client.ts` (square toggles and the click-to-edit `N / M` counter), `drag.client.ts` (card reorder; hexagon numbers renumber to match the new order after each drop). The reusable `src/components/color-palette/` (swatch popup opened from its slot trigger, dispatches `color-palette:pick`) keeps its script in `index.client.ts`. Page-wide behavior lives in `src/client/app.client.ts` (lecture toggle, progress ring, accent squares). Components load their scripts with `<script is:inline src="./js/...">`. |
 
 ### Shared components
 
@@ -42,7 +42,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | Data file | Exports | Rendered by |
 | --- | --- | --- |
 | `lectures.ts` | `lectures`, `lectureColumns` (split 5 / rest) | `CurrentMission` -> `LectureColumn` -> `LectureBullet` |
-| `projectCards.ts` | `projectCards`, `extraCards` | `CardsRow` -> `ProjectCardItem` |
+| `projectCards.ts` | `projectCards`, `extraCards` | `project-card/CardsRow.astro` -> `project-card/index.astro` -> `Hexagon`, `Squares`, `Counter` |
 | `roadmapSteps.ts` | `roadmapSteps` | `TailwindRoadmapPanel` -> `RoadmapStepItem` |
 | `accentSteps.ts` | `accentSteps` | `AccentMasteryPanel` -> `AccentStepItem` |
 | `footerStats.ts` | `footerStats`, `footerQuote` | `FooterStats` |
@@ -65,7 +65,10 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 
 - Clicking a lecture bullet toggles its state (`.dot-on`) and updates the `completed / total` counter and the progress ring.
 - The initial active state comes from `active` in `lectures.ts`, rendered by `LectureBullet`.
-- Clicking a progress square in a project card toggles it between empty and filled states and updates the card's counter.
+- Clicking a progress square in a project card fills squares 1 through the clicked one and updates the card's counter. Clicking the last filled square clears it and the squares after it.
+- Clicking a card's hexagon opens a colour palette popup (the six templates plus four blue variants). Picking a swatch sets the card's `--tone`.
+- Clicking a card's `N / M` counter edits it inline. Typing `3 / 9` sets the total to 9 and fills the first three squares. Escape reverts.
+- Project cards can be dragged to reorder them within the row. Card and TODO drags are guarded so typing in editable text does not start a drag.
 - Footer stats and the roadmap/accent progress are static values from data files, not computed from lectures.
 - The TODO LIST panel has a fixed size (it takes the height of the left column). Its content sits in an absolutely positioned box (`absolute inset-5`), so adding many tasks never stretches the layout. The "TODO LIST" title stays pinned and the groups live in a `data-todo-scroll` container with `overflow-y-auto` (thin scrollbar), so extra tasks are reached by scrolling (mouse wheel). Adding a task scrolls it into view (`scrollIntoView({ block: 'nearest' })` in `src/components/todo/index.client.ts`). Do not make the container size itself from its content, or the layout will stretch again.
 

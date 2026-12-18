@@ -1,0 +1,27 @@
+---
+import ProjectCardItem from "./index.astro";
+import type { ProjectCard } from "../../data/projectCards";
+import { blankCard } from "../../data/projectCards";
+
+interface Props {
+    items: ProjectCard[];
+    /** Makes this row the target of "+ Add card" and renders the blank-card template. */
+    addable?: boolean;
+}
+
+const { items, addable = false } = Astro.props;
+---
+
+<div class="mt-6 pr-[20px]" data-cards-block>
+    <div class="flex gap-6" data-cards-row data-add-target={addable || undefined}>
+        {items.map((card) => <ProjectCardItem {...card} />)}
+    </div>
+    {
+        addable && (
+            <template data-card-template>
+                <ProjectCardItem {...blankCard} />
+            </template>
+        )
+    }
+</div>
+

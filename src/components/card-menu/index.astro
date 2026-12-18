@@ -1,0 +1,32 @@
+---
+// Board menu opened by the nine-dot trigger in the header. Items use data-card-menu-item so the menu closes after one is picked.
+---
+
+<div data-card-menu-root class="relative flex-none">
+    <button
+        type="button"
+        data-card-menu-toggle
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-label="Board menu"
+        class="grid scale-[1.35] cursor-pointer grid-cols-3 gap-1.5 rounded p-1 transition-colors duration-200 hover:bg-white/5"
+    >
+        {Array.from({ length: 9 }, () => <span class="size-1.5 rounded-full bg-slate-500"></span>)}
+    </button>
+    <div
+        data-card-menu
+        hidden
+        role="menu"
+        class="absolute top-full right-0 z-20 mt-2 w-max rounded-lg border border-slate-500/70 bg-[#0a1a29] p-1 shadow-xl"
+    >
+        <button
+            type="button"
+            role="menuitem"
+            data-add-card
+            data-card-menu-item
+            class="block w-full cursor-pointer rounded px-3 py-1.5 text-left text-sm text-slate-200 hover:bg-white/10"
+        >+ Add card</button>
+    </div>
+    <script is:inline src="./js/components/card-menu/index.client.js" defer></script>
+    <script is:inline src="./js/components/project-card/add-card.client.js" defer></script>
+</div>

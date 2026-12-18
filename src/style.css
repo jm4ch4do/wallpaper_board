@@ -114,3 +114,40 @@ body {
 .e-p {
     border-color: rgba(192, 132, 252, 0.45);
 }
+
+/* project card squares, coloured by the card's --tone */
+.f-tone {
+    background: var(--tone);
+    border-color: var(--tone);
+}
+
+.e-tone {
+    border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+/* project card squares shrink with the card so four cards can share a row */
+[data-project-card-squares] .sq {
+    flex: 0 1 16px;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1 / 1;
+}
+
+/* inactive project cards (gray tone) are dimmed */
+[data-project-card][data-inactive] {
+    opacity: 0.5;
+}
+
+/* project card drag state */
+[data-project-card][data-dragging] {
+    opacity: 0.4;
+}
+
+[data-project-card][data-drop-side='before'] {
+    box-shadow: -6px 0 0 0 #7dd3fc;
+}
+
+[data-project-card][data-drop-side='after'] {
+    box-shadow: 6px 0 0 0 #7dd3fc;
+}

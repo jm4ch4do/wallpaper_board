@@ -1,0 +1,78 @@
+---
+import type { ProjectCard } from "../../data/projectCards";
+import EditableTitle from "../editable-title/index.astro";
+import Hexagon from "./Hexagon.astro";
+import ColorPalette from "../color-palette/index.astro";
+import Squares from "./Squares.astro";
+import Counter from "./Counter.astro";
+import Ribbon from "./Ribbon.astro";
+import { cardTemplates, paletteColors } from "./templates";
+
+const {
+    iconNumber,
+    accent,
+    title,
+    meta,
+    description,
+    squares,
+    highlighted = false,
+} = Astro.props as ProjectCard;
+
+const color = cardTemplates[accent];
+
+// Gray means inactive. Any other colour is active. Picking a colour in the palette switches this at runtime.
+const inactive = accent === "gray";
+
+// Auto-calculate counter: filled count / total count, or "0 / 0" if inactive
+const filledCount = squares.filter((s) => s === "f").length;
+const totalCount = squares.length;
+const displayLabel = inactive ? "0 / 0" : `${filledCount} / ${totalCount}`;
+---
+
+<div
+    data-project-card
+    data-inactive={inactive ? "true" : undefined}
+    draggable="true"
+    style={`--tone: ${color}`}
+    class:list={[
+        "relative",
+        "flex",
+        "flex-1",
+        "basis-0",
+        "min-w-0",
+        "flex-col",
+        "cursor-grab",
+        "rounded-lg",
+        "border",
+        "border-slate-500/70",
+        "p-5",
+    ]}
+>
+    <Ribbon />
+    <div class="flex items-center gap-4">
+        <ColorPalette colors={paletteColors} selected={color} inactiveValue={cardTemplates.gray} deletable>
+            <Hexagon iconNumber={iconNumber} />
+        </ColorPalette>
+        <div class="min-w-0">
+            <h3 class="-ml-[6px]">
+                <EditableTitle text={title} class="project-title text-white" />
+            </h3>
+            <div class="-ml-[6px] mt-1">
+                <EditableTitle
+                    text={meta}
+                    class="text-xs font-semibold tracking-widest text-(--tone)"
+                />
+            </div>
+        </div>
+    </div>
+    <div class="-ml-[6px] mt-4 mb-4 h-16 overflow-hidden">
+        <EditableTitle text={description} maxLength={200} multiline class="text-sm text-slate-400" />
+    </div>
+    <div class="mt-auto flex items-center justify-between gap-4 border-t border-slate-700/70 pt-4">
+        <Squares squares={squares} />
+        <Counter label={displayLabel} highlighted={highlighted} />
+    </div>
+    <script is:inline src="./js/components/project-card/index.client.js" defer></script>
+    <script is:inline src="./js/components/project-card/squares.client.js" defer></script>
+    <script is:inline src="./js/components/project-card/drag.client.js" defer></script>
+</div>

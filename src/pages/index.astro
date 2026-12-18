@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import CurrentMission from "../components/CurrentMission.astro";
-import CardsRow from "../components/CardsRow.astro";
+import CardsRow from "../components/project-card/CardsRow.astro";
 import TodoListPanel from "../components/todo/index.astro";
 import FooterStats from "../components/FooterStats.astro";
 import DisplaySwitch from "../components/DisplaySwitch.astro";
@@ -27,7 +27,7 @@ import { projectCards, extraCards } from "../data/projectCards";
                         <Header />
                         <CurrentMission />
                         <CardsRow items={projectCards} />
-                        <CardsRow items={extraCards} />
+                        <CardsRow items={extraCards} addable />
                     </section>
 
                     <!-- PANEL 2: TODO LIST -->

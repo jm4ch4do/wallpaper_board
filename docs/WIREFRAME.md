@@ -72,7 +72,7 @@ Visual map of the Standard Display (`src/pages/index.astro`) as it looks on scre
                                                                                                 +----------------------------+
 ```
 
-Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming lecture. Cards 5 and 6 are inactive: gray accent, 50% opacity, and a 0 / 0 counter. The switch is fixed to the bottom-right of the screen. Each todo-list section header is a toggle: its arrow collapses or expands the rows below it.
+Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming lecture. Cards 5 and 6 are inactive: 50% opacity and a 0 / 0 counter. Card 5 uses the green accent and card 6 uses gray. The switch is fixed to the bottom-right of the screen. Each todo-list section header is a toggle: its arrow collapses or expands the rows below it.
 
 ## Component map
 
@@ -82,11 +82,11 @@ Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming le
 | `BoardFrame` | `index.astro`, `wide-display.astro` | none | Outer frame around `<main>` (slot) |
 | `Header` | `index.astro`, `wide-display.astro` | none | Title, subtitle, tagline, tailwindcss badge |
 | `CurrentMission` | `index.astro`, `wide-display.astro` | `lectures.ts` | Current mission, lecture columns, progress ring |
-| `CardsRow` | `index.astro`, `wide-display.astro` | `projectCards.ts` | Two rows of project cards |
-| `ProjectCardItem` | inside `CardsRow` | `projectCards.ts` | One project card (`active` drives color and opacity) |
+| `project-card/CardsRow.astro` | `index.astro`, `wide-display.astro` | `projectCards.ts` | Two rows of project cards |
+| `project-card/index.astro` | inside `CardsRow` | `projectCards.ts` | One project card (inactive when its tone is gray); parts in `Hexagon.astro`, `Squares.astro`, `Counter.astro`; colour popup is the reusable `color-palette/index.astro` |
 | `index.astro` | `todoList.ts` | Panel root: pinned title, scrolling list of groups |
 | `Group.astro` | inside `index.astro` | One group: header (title, "+", counter, arrow), its rows, new-task input |
-| `Item.astro` | inside `Group.astro` | One todo row (drag handle, `[v]`/`[ ]` checkbox, label, trash icon) |
+| `Item.astro` | inside `Group.astro` | One todo row (drag handle, `[v]`/`[ ]` checkbox, label with hover pencil, trash icon) |
 | `FooterStats` | `index.astro`, `wide-display.astro` | `footerStats.ts` | Four stats and the quote |
 
 The wide layout is documented in [WIDE_WIREFRAME.md](./WIDE_WIREFRAME.md).

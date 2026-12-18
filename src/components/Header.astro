@@ -1,3 +1,7 @@
+---
+import CardMenu from "./card-menu/index.astro";
+---
+
 <header class="flex items-center gap-6 pr-[20px]">
     <svg class="size-10 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -26,16 +30,6 @@
                 <p class="mt-2 text-[9px] tracking-[0.3em] text-cyan-500">UTILITY-FIRST CSS FRAMEWORK</p>
             </div>
         </div>
-        <div class="grid scale-[1.35] grid-cols-3 gap-1.5">
-            <span class="size-1.5 rounded-full bg-slate-500"></span><span
-                class="size-1.5 rounded-full bg-slate-500"></span><span
-                class="size-1.5 rounded-full bg-slate-500"></span>
-            <span class="size-1.5 rounded-full bg-slate-500"></span><span
-                class="size-1.5 rounded-full bg-slate-500"></span><span
-                class="size-1.5 rounded-full bg-slate-500"></span>
-            <span class="size-1.5 rounded-full bg-slate-500"></span><span
-                class="size-1.5 rounded-full bg-slate-500"></span><span
-                class="size-1.5 rounded-full bg-slate-500"></span>
-        </div>
+        <CardMenu />
     </div>
 </header>
