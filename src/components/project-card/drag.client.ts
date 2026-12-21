@@ -5,7 +5,12 @@
     if (root.dataset.projectCardDragBound === 'true') return;
     root.dataset.projectCardDragBound = 'true';
 
+    const DRAG_THRESHOLD = 5;
+
+    let pending: { card: HTMLElement; pointerId: number; x: number; y: number } | null = null;
     let dragged: HTMLElement | null = null;
+    // Set after a real drag so the click that follows pointerup does not reach the card's controls
+    let suppressClick = false;
 
     const cardFrom = (target: EventTarget | null): HTMLElement | null =>
         target instanceof Element ? target.closest<HTMLElement>('[data-project-card]') : null;
@@ -18,9 +23,50 @@
     };
 
     const endDrag = (): void => {
-        if (dragged) delete dragged.dataset.dragging;
+        const card = dragged;
         dragged = null;
+        if (!card) return;
+        delete card.dataset.dragging;
+        card.style.transform = '';
+        card.style.zIndex = '';
+        card.style.pointerEvents = '';
+        document.body.style.userSelect = '';
         clearDropMarks();
+        suppressClick = true;
+    };
+
+    // The card or row under the pointer, ignoring the card being dragged
+    const targetAt = (x: number, y: number): { card: HTMLElement | null; row: HTMLElement | null } => {
+        // The dragged card ignores pointer events, so this finds what is underneath it
+        const target = document.elementFromPoint(x, y);
+        return { card: cardFrom(target), row: rowFrom(target) };
+    };
+
+    const sideOf = (card: HTMLElement, x: number): 'before' | 'after' => {
+        const rect = card.getBoundingClientRect();
+        return x < rect.left + rect.width / 2 ? 'before' : 'after';
+    };
+
+    const updateDropMarks = (x: number, y: number): void => {
+        clearDropMarks();
+        const { card } = targetAt(x, y);
+        if (card && card !== dragged) card.dataset.dropSide = sideOf(card, x);
+    };
+
+    // Moves the dragged card to where it was released: beside a card, or at the end of a row
+    const dropAt = (x: number, y: number): void => {
+        const card = dragged;
+        if (!card) return;
+        const target = targetAt(x, y);
+        if (target.card) {
+            if (target.card !== card) {
+                if (sideOf(target.card, x) === 'before') target.card.before(card);
+                else target.card.after(card);
+            }
+        } else if (target.row) {
+            target.row.append(card);
+        }
+        renumberCards();
     };
 
     // Hexagon numbers follow the cards' order on the page, across both rows
@@ -33,57 +79,55 @@
 
     document.addEventListener('project-cards:changed', renumberCards);
 
-    document.addEventListener('dragstart', (event) => {
-        // Other draggables (TODO rows) also bubble here, so leave them alone
+    document.addEventListener('pointerdown', (event: PointerEvent) => {
+        suppressClick = false;
+        if (event.button !== 0 || !(event.target instanceof Element)) return;
+        // Only the corner bracket starts a drag
+        if (!event.target.closest('[data-drag-handle]')) return;
         const card = cardFrom(event.target);
         if (!card) return;
+        pending = { card, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    });
 
-        // Keep text selection working inside a title that is being renamed
-        if (event.target instanceof Element && event.target.closest('[contenteditable="true"]')) {
+    document.addEventListener('pointermove', (event: PointerEvent) => {
+        if (!pending || event.pointerId !== pending.pointerId) return;
+        const dx = event.clientX - pending.x;
+        const dy = event.clientY - pending.y;
+        if (!dragged) {
+            // Small movements stay a click
+            if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+            dragged = pending.card;
+            dragged.setPointerCapture(pending.pointerId);
+            dragged.dataset.dragging = 'true';
+            dragged.style.zIndex = '10';
+            dragged.style.pointerEvents = 'none';
+            document.body.style.userSelect = 'none';
+        }
+        dragged.style.transform = `translate(${dx}px, ${dy}px)`;
+        updateDropMarks(event.clientX, event.clientY);
+    });
+
+    const onRelease = (event: PointerEvent): void => {
+        if (!pending || event.pointerId !== pending.pointerId) return;
+        if (dragged) {
+            dropAt(event.clientX, event.clientY);
+            endDrag();
+        }
+        pending = null;
+    };
+
+    document.addEventListener('pointerup', onRelease);
+    document.addEventListener('pointercancel', onRelease);
+
+    // Swallow the click that a finished drag would otherwise send to the card
+    document.addEventListener(
+        'click',
+        (event: MouseEvent) => {
+            if (!suppressClick) return;
+            suppressClick = false;
             event.preventDefault();
-            return;
-        }
-
-        dragged = card;
-        card.dataset.dragging = 'true';
-        // Chromium will not complete a drop when the drag payload is empty
-        event.dataTransfer?.setData('text/plain', card.querySelector('h3')?.textContent?.trim() ?? 'card');
-        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-    });
-
-    document.addEventListener('dragover', (event) => {
-        if (!dragged) return;
-
-        const card = cardFrom(event.target);
-        const row = rowFrom(event.target);
-        if (!card && !row) return;
-
-        event.preventDefault();
-        if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-
-        clearDropMarks();
-        if (card && card !== dragged) {
-            const rect = card.getBoundingClientRect();
-            card.dataset.dropSide = event.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
-        }
-    });
-
-    document.addEventListener('drop', (event) => {
-        if (!dragged) return;
-        event.preventDefault();
-
-        const card = cardFrom(event.target);
-        if (card) {
-            if (card !== dragged) {
-                if (card.dataset.dropSide === 'before') card.before(dragged);
-                else card.after(dragged);
-            }
-        } else {
-            rowFrom(event.target)?.append(dragged);
-        }
-        renumberCards();
-        endDrag();
-    });
-
-    document.addEventListener('dragend', endDrag);
+            event.stopPropagation();
+        },
+        true,
+    );
 })();

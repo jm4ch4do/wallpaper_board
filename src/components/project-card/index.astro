@@ -32,7 +32,6 @@ const displayLabel = inactive ? "0 / 0" : `${filledCount} / ${totalCount}`;
 <div
     data-project-card
     data-inactive={inactive ? "true" : undefined}
-    draggable="true"
     style={`--tone: ${color}`}
     class:list={[
         "relative",
@@ -41,7 +40,6 @@ const displayLabel = inactive ? "0 / 0" : `${filledCount} / ${totalCount}`;
         "basis-0",
         "min-w-0",
         "flex-col",
-        "cursor-grab",
         "rounded-lg",
         "border",
         "border-slate-500/70",

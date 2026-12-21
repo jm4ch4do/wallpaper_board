@@ -144,6 +144,11 @@ body {
     opacity: 0.4;
 }
 
+/* Children with their own pointer-events-auto would otherwise catch the pointer and hide the drop target underneath */
+[data-project-card][data-dragging] * {
+    pointer-events: none !important;
+}
+
 [data-project-card][data-drop-side='before'] {
     box-shadow: -6px 0 0 0 #7dd3fc;
 }
