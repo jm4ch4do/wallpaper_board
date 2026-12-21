@@ -34,7 +34,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 
 1. Left panel (1444px): `Header`, `CurrentMission`, two `CardsRow` (`projectCards`, `extraCards`).
 2. Middle panel: `TailwindRoadmapPanel`.
-3. Footer under 1 + 2: `FooterStats`.
+3. Footer under 1 + 2: `footer-stats/` (`FooterStats`).
 4. Right panel (382px, full height): `AccentMasteryPanel`.
 
 ### Data files -> components
@@ -69,7 +69,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 - Clicking a card's hexagon opens a colour palette popup (the six templates plus four blue variants). Picking a swatch sets the card's `--tone`.
 - Clicking a card's `N / M` counter edits it inline. Typing `3 / 9` sets the total to 9 and fills the first three squares. Escape reverts.
 - Project cards can be dragged to reorder them within the row, but only from the corner bracket (`data-drag-handle` in `Ribbon.astro`). Card and TODO drags are guarded so typing in editable text does not start a drag; TODO rows drag only from their grip.
-- Footer stats and the roadmap/accent progress are static values from data files, not computed from lectures.
+- Footer stat labels and values are editable inline with the hover pencil (`EditableTitle` in `src/components/footer-stats/index.astro`); their starting values come from `footerStats.ts`. Each stat's icon opens the same `ColorPalette` (placed `up`) with a separated grid of icons from `footerIcons`. A picked colour sets `--tone` on the stat, which colours both icon and label. `src/components/footer-stats/index.client.ts` swaps the icon path (`color-palette:icon`) and sets `--tone` (`color-palette:pick`). Footer picks are not persisted yet. Roadmap/accent progress is static and not computed from lectures.
 - The TODO LIST panel has a fixed size (it takes the height of the left column). Its content sits in an absolutely positioned box (`absolute inset-5`), so adding many tasks never stretches the layout. The "TODO LIST" title stays pinned and the groups live in a `data-todo-scroll` container with `overflow-y-auto` (thin scrollbar), so extra tasks are reached by scrolling (mouse wheel). Adding a task scrolls it into view (`scrollIntoView({ block: 'nearest' })` in `src/components/todo/index.client.ts`). Do not make the container size itself from its content, or the layout will stretch again.
 
 ## Desktop wallpaper engine: Sucrose
