@@ -10,12 +10,16 @@ interface Props {
     multiline?: boolean;
     /** Most lines a multiline title can show or be edited to. */
     maxLines?: number;
+    /** Shows at most this many lines, then an ellipsis. Used with multiline; editing shows every line. */
+    lineClamp?: 2 | 3;
     class?: string;
     /** Colour classes for the pencil (normal and hover). The pencil still only shows on hover. */
     pencilClass?: string;
 }
 
-const { text, maxLength = 60, multiline = false, maxLines = 3, class: className, pencilClass = 'text-[#173e63] hover:text-[#2f6aa3]' } = Astro.props;
+const { text, maxLength = 60, multiline = false, maxLines = 3, lineClamp, class: className, pencilClass = 'text-[#173e63] hover:text-[#2f6aa3]' } = Astro.props;
+// Literal class names so Tailwind generates them
+const clampClass = { 2: 'line-clamp-2 data-[editing=true]:line-clamp-none', 3: 'line-clamp-3 data-[editing=true]:line-clamp-none' };
 ---
 
 <span data-editable-title-root class:list={['group/title flex min-w-0', multiline ? 'items-start' : 'items-center']}>
@@ -24,13 +28,13 @@ const { text, maxLength = 60, multiline = false, maxLines = 3, class: className,
         data-max-length={maxLength}
         data-multiline={multiline ? "true" : undefined}
         data-max-lines={multiline ? maxLines : undefined}
-        class:list={['min-w-0 rounded-[5px] border border-transparent px-[6px] py-px outline-none data-[editing=true]:border-[#3a6a96] data-[editing=true]:bg-[#0a1a29] data-[editing=true]:text-[#eaf5ff]', multiline ? 'whitespace-pre-line break-words' : 'truncate', className]}
+        class:list={['min-w-0 rounded-[5px] border border-transparent px-[6px] py-px outline-none data-[editing=true]:border-[#3a6a96] data-[editing=true]:bg-[#0a1a29] data-[editing=true]:text-[#eaf5ff]', multiline ? 'whitespace-pre-line break-words' : 'truncate', lineClamp ? clampClass[lineClamp] : '', className]}
     >{text}</span>
     <button
         type="button"
         data-editable-title-edit
         aria-label={`Rename ${text}`}
-        class:list={["ml-0 mr-0 flex size-5 flex-none cursor-pointer items-center justify-center opacity-0 transition-opacity group-hover/title:opacity-100 focus-visible:opacity-100", pencilClass]}
+        class:list={["ml-0 mr-0 flex size-5 flex-none cursor-pointer items-center justify-center opacity-0 transition-opacity group-hover/title:opacity-40 focus-visible:opacity-100", pencilClass]}
     >
         <svg class="size-[14px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />

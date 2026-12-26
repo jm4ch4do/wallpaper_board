@@ -10,9 +10,9 @@ Visual map of the Standard Display (`src/pages/index.astro`) as it looks on scre
 | |    Learn. Build. Grow.  |  Create beautiful user interfaces.                | | [cal] Today                       2  v | |
 | |    tailwindcss | UTILITY-FIRST CSS FRAMEWORK | 3x3 dot grid                 | |   [v] 1. Introduction                  | |
 | |                                                                             | |   [ ] 2. Fundamentals Part 1           | |
-| | <CurrentMission>  data: lectures.ts                                         | |                                        | |
-| | +-- <CurrentMission> -----------------------------------------------------+ | | [cal] This Week                   4  v | |
-| | | (T)  CURRENT MISSION                                                    | | |   [v] 1. Fundamentals Part 2           | |
+| | <MainCard>        data: lectures.ts                                         | |                                        | |
+| | +-- <MainCard> -------------------------------------------------------------+ | | [cal] This Week                   4  v | |
+| | | (T)  MAIN CARD                                                          | | |   [v] 1. Fundamentals Part 2           | |
 | | | TAILWIND CSS FROM SCRATCH                                               | | |   [ ] 2. Development Environment       | |
 | | | 11 LECTURES - ~12h 30m                                                  | | |   [v] 3. Mini Project                  | |
 | | | Learn the core utility classes that power every Tailwind project.       | | |   [ ] 4. Clipboard Website             | |
@@ -81,7 +81,7 @@ Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming le
 | `display-switch/` (`DisplaySwitch`) | `index.astro`, `wide-display.astro` | none (props) | Fixed bottom-right link to the other page |
 | `board-frame/` (`BoardFrame`) | `index.astro`, `wide-display.astro` | none | Outer frame around `<main>` (slot) |
 | `Header` | `index.astro`, `wide-display.astro` | none | Title, subtitle, tagline, tailwindcss badge |
-| `CurrentMission` | `index.astro`, `wide-display.astro` | `lectures.ts` | Current mission, lecture columns, progress ring |
+| `MainCard` | `index.astro`, `wide-display.astro` | `lectures.ts` | Main card, lecture columns, progress ring |
 | `project-card/CardsRow.astro` | `index.astro`, `wide-display.astro` | `projectCards.ts` | Two rows of project cards |
 | `project-card/index.astro` | inside `CardsRow` | `projectCards.ts` | One project card (inactive when its tone is gray); parts in `Hexagon.astro`, `Squares.astro`, `Counter.astro`; colour popup is the reusable `color-palette/index.astro` |
 | `index.astro` | `todoList.ts` | Panel root: pinned title, scrolling list of groups |

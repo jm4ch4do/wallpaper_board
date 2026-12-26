@@ -1,0 +1,19 @@
+---
+import LectureBullet from './LectureBullet.astro';
+import type { Lecture } from '../../data/lectures';
+
+interface Props {
+    items: Lecture[];
+    column: number;
+    widthClass: string;
+    offsetClass?: string;
+}
+
+const { items, column, widthClass, offsetClass = '' } = Astro.props;
+---
+
+<div class:list={['flex', 'flex-none', 'items-stretch', widthClass, offsetClass]}>
+    <ol data-lecture-list data-lecture-column={column} class:list={['flex', 'h-[198px]', 'w-full', 'flex-col', 'justify-start', 'gap-2', 'text-[15px]']}>
+        {items.map((item) => <LectureBullet text={`${item.number}. ${item.label}`} active={item.active} />)}
+    </ol>
+</div>

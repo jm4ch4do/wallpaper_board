@@ -22,6 +22,29 @@
         <button
             type="button"
             role="menuitem"
+            aria-expanded="false"
+            data-add-lecture-toggle
+            class="block w-full cursor-pointer rounded px-3 py-1.5 text-left text-sm text-slate-200 hover:bg-white/10"
+        >+ Add bullet</button>
+        <div data-add-lecture-choice hidden class="flex flex-col bg-[#071320]">
+            <button
+                type="button"
+                role="menuitem"
+                data-add-lecture-column="1"
+                data-card-menu-item
+                class="flex w-full cursor-pointer items-center gap-2 rounded px-3 py-1 text-left text-sm text-slate-300 hover:bg-white/10"
+            ><span aria-hidden="true" class="text-slate-500">└</span>← Add to left</button>
+            <button
+                type="button"
+                role="menuitem"
+                data-add-lecture-column="2"
+                data-card-menu-item
+                class="flex w-full cursor-pointer items-center gap-2 rounded px-3 py-1 text-left text-sm text-slate-300 hover:bg-white/10"
+            ><span aria-hidden="true" class="text-slate-500">└</span>Add to right →</button>
+        </div>
+        <button
+            type="button"
+            role="menuitem"
             data-add-card
             data-card-menu-item
             class="block w-full cursor-pointer rounded px-3 py-1.5 text-left text-sm text-slate-200 hover:bg-white/10"

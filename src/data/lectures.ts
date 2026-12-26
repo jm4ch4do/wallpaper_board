@@ -4,7 +4,7 @@ export interface Lecture {
     active: boolean;
 }
 
-// Edit this list to change the CURRENT MISSION bullets — components render straight from it.
+// Edit this list to change the MAIN CARD bullets — components render straight from it.
 export const lectures: Lecture[] = [
     { number: 1, label: 'Introduction', active: true },
     { number: 2, label: 'Fundamentals P1', active: true },

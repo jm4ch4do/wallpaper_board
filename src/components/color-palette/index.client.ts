@@ -1,5 +1,5 @@
 // Colour palette popup. Opens from its trigger ([data-palette-toggle] inside the palette root) and closes after a pick, on an outside click or Escape.
-// A pick dispatches `color-palette:pick` on the swatch with detail { value, inactive }; an icon pick dispatches `color-palette:icon` with detail { path }. The owner listens for them.
+// A pick dispatches `color-palette:pick` on the swatch with detail { value, inactive }; an icon pick dispatches `color-palette:icon` with detail { path }; a letter pick dispatches `color-palette:letter` with detail { letter }. The owner listens for them.
 // Delete asks for confirmation first, then dispatches a bubbling `color-palette:delete` from the confirm button.
 // Binds once per page. Compiled to public/js/components/color-palette/index.client.js by scripts/build-client.mjs.
 import { createPopoverGroup } from '../../behaviors/popover';
@@ -61,6 +61,16 @@ if (root.dataset.colorPaletteBound !== 'true') {
             icon.dispatchEvent(new CustomEvent('color-palette:icon', {
                 bubbles: true,
                 detail: { path: icon.dataset.paletteIcon ?? '' },
+            }));
+            palettes.closeAll();
+            return;
+        }
+
+        const letter = event.target.closest<HTMLButtonElement>('[data-palette-letter]');
+        if (letter) {
+            letter.dispatchEvent(new CustomEvent('color-palette:letter', {
+                bubbles: true,
+                detail: { letter: letter.dataset.paletteLetter ?? '' },
             }));
             palettes.closeAll();
         }

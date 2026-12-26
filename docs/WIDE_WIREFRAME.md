@@ -11,8 +11,8 @@ Visual map of `src/pages/wide-display.astro` and the components it renders. `x N
 | |            Create beautiful user interfaces.                                           |  |  1. Introduction                       |  |  1. Mumbling, Articulators       | |
 | |            tailwindcss  |  UTILITY-FIRST CSS FRAMEWORK                                 |  |     [green] ■■■■■■■■■■                 |  |     ■■■■■■■■■■■■                 | |
 | |                                                                                        |  |                                        |  |                                  | |
-| | +-- CurrentMission ------------------------------------------------------------------+ |  |  2. Fundamentals Part 1                |  |  2. Classifications of Sounds    | |
-| | | [T]  CURRENT MISSION                                                               | |  |     [cyan] ■■■■■■■■■■                  |  |     ■■■■■■■■■■■■                 | |
+| | +-- MainCard ------------------------------------------------------------------+ |  |  2. Fundamentals Part 1                |  |  2. Classifications of Sounds    | |
+| | | [T]  MAIN CARD                                                                     | |  |     [cyan] ■■■■■■■■■■                  |  |     ■■■■■■■■■■■■                 | |
 | | | TAILWIND CSS FROM SCRATCH                                                          | |  |                                        |  |                                  | |
 | | | 11 LECTURES   ~12h 30m                                                             | |  |  3. Fundamentals Part 2                |  |  3. IPA Chart and Passive S.     | |
 | | | Learn the core utility classes that power every Tailwind project.                  | |  |     [purple] ■■■■■■■■■■                |  |     ■■■■■■■■■■■■                 | |
