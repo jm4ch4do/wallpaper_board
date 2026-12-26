@@ -8,7 +8,7 @@ Visual map of the Standard Display (`src/pages/index.astro`) as it looks on scre
 | | <Header>                                                                    | | TODO LIST                              | |
 | | =  MY CRM              DEVELOPER JOURNEY />                                 | |                                        | |
 | |    Learn. Build. Grow.  |  Create beautiful user interfaces.                | | [cal] Today                       2  v | |
-| |    tailwindcss | UTILITY-FIRST CSS FRAMEWORK | 3x3 dot grid                 | |   [v] 1. Introduction                  | |
+| |                                                                             | 3x3 dot grid                 | |   [v] 1. Introduction                  | |
 | |                                                                             | |   [ ] 2. Fundamentals Part 1           | |
 | | <MainCard>        data: lectures.ts                                         | |                                        | |
 | | +-- <MainCard> -------------------------------------------------------------+ | | [cal] This Week                   4  v | |
@@ -80,7 +80,7 @@ Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming le
 |-----------|---------|-----------|---------|
 | `display-switch/` (`DisplaySwitch`) | `index.astro`, `wide-display.astro` | none (props) | Fixed bottom-right link to the other page |
 | `board-frame/` (`BoardFrame`) | `index.astro`, `wide-display.astro` | none | Outer frame around `<main>` (slot) |
-| `Header` | `index.astro`, `wide-display.astro` | none | Title, subtitle, tagline, tailwindcss badge |
+| `Header` | `index.astro`, `wide-display.astro` | none | Editable title, subtitle, tagline, framework label, card menu |
 | `MainCard` | `index.astro`, `wide-display.astro` | `lectures.ts` | Main card, lecture columns, progress ring |
 | `project-card/CardsRow.astro` | `index.astro`, `wide-display.astro` | `projectCards.ts` | Two rows of project cards |
 | `project-card/index.astro` | inside `CardsRow` | `projectCards.ts` | One project card (inactive when its tone is gray); parts in `Hexagon.astro`, `Squares.astro`, `Counter.astro`; colour popup is the reusable `color-palette/index.astro` |
