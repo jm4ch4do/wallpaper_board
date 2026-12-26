@@ -21,7 +21,8 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | Page | `src/pages/index.astro`, `wide-display.astro` | Compose the dashboard with fixed pixel sizes, inside the shared `BoardFrame`. |
 | Layout | `src/layouts/BaseLayout.astro` | `<html>` shell, imports `src/style.css`, loads `public/js/client/app.client.js` (`is:inline`, `defer`). |
 | Styles | `src/style.css` | Tailwind import, body canvas size, reusable classes (`.dot`, `.sq`, `.section-title`, ...). |
-| Client JS | `src/**/*.client.ts` → `public/js/**/*.client.js` (mirrors `src/`) | TypeScript compiled by `tsconfig.client.json` into classic scripts (generated, gitignored). Each component keeps its browser scripts in its folder: `src/components/todo/index.client.ts` (toggle / delete / add, group add-button label), `drag.client.ts` (drag-and-drop, scoped to `data-todo-panel`; built on pointer events, not HTML5 drag, because Sucrose does not deliver OS-level drag). Reusable `src/components/editable-title/index.client.ts` (hover-pencil inline rename, document-level, binds once per page, emits `editable-title:change`; `multiline` titles such as card descriptions take Enter/Shift+Enter as line breaks, capped at `maxLines` (default 3) and kept at a fixed card height by a clipped wrapper, and save on click-away). Project cards keep their scripts in `src/components/project-card/`: `index.client.ts` (applies a picked colour: sets `--tone`, inactive state, counter), `squares.client.ts` (square toggles and the click-to-edit `N / M` counter), `drag.client.ts` (card reorder via pointer events, started only from the corner bracket; hexagon numbers renumber to match the new order after each drop). The reusable `src/components/color-palette/` (swatch popup opened from its slot trigger, dispatches `color-palette:pick`) keeps its script in `index.client.ts`. Page-wide behavior lives in `src/client/app.client.ts` (lecture toggle, progress ring, accent squares). Components load their scripts with `<script is:inline src="./js/...">`. |
+| Behaviors | `src/behaviors/*.ts` | Reusable DOM interactions shared by several components (pointer drag, popover, palette target, template clone). Imported by `*.client.ts` entries only, never loaded directly. See "Shared behaviors" below. |
+| Client JS | `src/**/*.client.ts` → `public/js/**/*.client.js` (mirrors `src/`) | TypeScript type-checked by `tsconfig.client.json`, then bundled by `scripts/build-client.mjs` (esbuild) into one classic IIFE per entry (generated, gitignored). Imports inside `src/` are resolved at build time. Each component keeps its browser scripts in its folder: `src/components/todo/index.client.ts` (toggle / delete / add, group add-button label), `drag.client.ts` (drag-and-drop, scoped to `data-todo-panel`; built on pointer events, not HTML5 drag, because Sucrose does not deliver OS-level drag). Reusable `src/components/editable-title/index.client.ts` (hover-pencil inline rename, document-level, binds once per page, emits `editable-title:change`; `multiline` titles such as card descriptions take Enter/Shift+Enter as line breaks, capped at `maxLines` (default 3) and kept at a fixed card height by a clipped wrapper, and save on click-away). Project cards keep their scripts in `src/components/project-card/`: `index.client.ts` (applies a picked colour: sets `--tone`, inactive state, counter), `squares.client.ts` (square toggles and the click-to-edit `N / M` counter), `drag.client.ts` (card reorder via pointer events, started only from the corner bracket; hexagon numbers renumber to match the new order after each drop). The reusable `src/components/color-palette/` (swatch popup opened from its slot trigger, dispatches `color-palette:pick`) keeps its script in `index.client.ts`. Page-wide behavior lives in `src/client/app.client.ts` (lecture toggle, progress ring, accent squares). Components load their scripts with `<script is:inline src="./js/...">`. |
 
 ### Shared components
 
@@ -106,7 +107,8 @@ The Octos packaging that used to live in this repo (`manifest.json`, `config.jso
 - Comment above each data array: "Edit this list to ... — the component renders straight from it."
 - TypeScript is strict-ish (`tsconfig.json`); keep data typed with the file's interface.
 - Always write new code in TypeScript, never plain JS. Browser scripts are `*.client.ts` files that compile to `public/js/**/*.client.js` via `tsconfig.client.json` (`npm run build:client`, run automatically by `dev` and `build`).
-- Client scripts must not use `import`/`export` (Chrome blocks ES modules on `file://`). Wrap each file in an IIFE and keep its helpers local, since each file is loaded as a classic script.
+- Client scripts are loaded as classic scripts (ES modules are blocked on `file://`). Write `import` freely in `src/` (for example from `src/behaviors/`); esbuild bundles each `*.client.ts` entry into a single IIFE, so the output has no `import`/`export`. Never add a `<script type="module">`.
+- Bind-once guard: every entry that binds document-level or shared listeners checks and sets `document.documentElement.dataset.<name>Bound`, so a second bundle copy cannot double-bind.
 - Component folder structure (`src/components/<name>/`, same for every component, even one-file components like `board-frame/index.astro`; do not leave new components loose in `src/components/`):
   - `index.astro`: the root. Pages import this file.
   - `<Part>.astro`: child parts, PascalCase, next to `index.astro`.
@@ -115,5 +117,21 @@ The Octos packaging that used to live in this repo (`manifest.json`, `config.jso
   - `<purpose>.client.ts` (e.g. `drag.client.ts`): behavior spanning several parts, named by what it does, loaded by the root.
   - Load each script with `<script is:inline src="./js/components/<name>/<file>.client.js" defer>`. Use `document.currentScript` to find a part's own root when several instances could interfere.
 - Keep client behavior inside its component folder. Only page-wide behavior goes in `src/client/*.client.ts`.
+- Logic shared by two or more components goes in `src/behaviors/` (one file per interaction), not copied into each `*.client.ts`. Components keep only the thin wiring: their selectors, events and component-specific rules.
+
+## Shared behaviors (`src/behaviors/`)
+
+Why: the browser scripts were copy-pasting the same drag, popover and palette code. Shared code lives in one place, and each component's script just configures it. Why a bundle: the build bundles `*.client.ts` with esbuild (`scripts/build-client.mjs`) so `import` works in `src/` while the output stays a plain classic script that runs on `file://` and in Sucrose.
+
+| File | Purpose | Used by |
+| --- | --- | --- |
+| `pointer-drag.ts` | `createPointerDrag({ item, container, handle, onDragStart, onDrop, onDragEnd })`. Pointer-event drag (Sucrose does not deliver HTML5 drag): 5px threshold, reorders by mouse side, drops on empty container space to append, suppresses the click after a drag. | `footer-stats/drag.client.ts`, `project-card/drag.client.ts` |
+| `popover.ts` | `createPopoverGroup({ root, toggle, panel, onClose })`. Toggle, close on outside click and Escape, returns `closeAll`. | `card-menu/index.client.ts`, `color-palette/index.client.ts` |
+| `palette-target.ts` | `bindPaletteTarget({ target, icon, onPick })`. Applies `color-palette:pick` (sets `--tone`) and `color-palette:icon` (swaps the icon path). | `footer-stats`, `footer-quote`, `project-card` `index.client.ts` |
+| `clone-template.ts` | `bindTemplateAdd({ trigger, target, template, onAdded })`. Clones a `<template>` into a list on click. | `footer-stats/index.client.ts`, `project-card/add-card.client.ts` |
+
+Not shared: `todo/drag.client.ts` uses its own model (ghost copy and autoscroll).
+
+Build: `npm run build:client` runs `tsc -p tsconfig.client.json` (type-check only, `noEmit`) and then `scripts/build-client.mjs`, which bundles every `src/**/*.client.ts` into `public/js/` with the same relative path. The `<script is:inline src="./js/...">` paths therefore do not change.
 - After changes, run `npm run build` to verify.
 - Don't create extra documentation files unless asked; keep `README.md` (user-facing) and this file in sync when structure changes.

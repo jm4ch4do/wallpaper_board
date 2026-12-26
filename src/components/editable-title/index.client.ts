@@ -64,15 +64,17 @@
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) return;
 
-        const root = event.target.closest<HTMLElement>('[data-editable-title-root]');
-        const title = root?.querySelector<HTMLElement>('[data-editable-title]');
-        if (!root || !title) return;
-
-        // While renaming, clicks in the <summary> must not toggle the group
-        if (isEditing(title) && event.target.closest('summary')) {
+        // While renaming, clicks in the <summary> must not toggle the group. This includes the
+        // synthetic click Space/Enter fires on the summary itself, so check it before any title lookup.
+        const summary = event.target.closest('summary');
+        if (summary?.querySelector('[data-editable-title][contenteditable="true"]')) {
             event.preventDefault();
             return;
         }
+
+        const root = event.target.closest<HTMLElement>('[data-editable-title-root]');
+        const title = root?.querySelector<HTMLElement>('[data-editable-title]');
+        if (!root || !title) return;
 
         if (event.target.closest('[data-editable-title-edit]')) {
             // The pencil often sits inside a <summary>, so stop it from toggling the group

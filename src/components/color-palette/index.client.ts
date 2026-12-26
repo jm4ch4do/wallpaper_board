@@ -1,10 +1,11 @@
 // Colour palette popup. Opens from its trigger ([data-palette-toggle] inside the palette root) and closes after a pick, on an outside click or Escape.
 // A pick dispatches `color-palette:pick` on the swatch with detail { value, inactive }; an icon pick dispatches `color-palette:icon` with detail { path }. The owner listens for them.
 // Delete asks for confirmation first, then dispatches a bubbling `color-palette:delete` from the confirm button.
-// Binds once per page. Compiled to public/js/components/color-palette/index.client.js by tsconfig.client.json. Wrapped in an IIFE so no names leak into the page.
-(() => {
-    const root = document.documentElement;
-    if (root.dataset.colorPaletteBound === 'true') return;
+// Binds once per page. Compiled to public/js/components/color-palette/index.client.js by scripts/build-client.mjs.
+import { createPopoverGroup } from '../../behaviors/popover';
+
+const root = document.documentElement;
+if (root.dataset.colorPaletteBound !== 'true') {
     root.dataset.colorPaletteBound = 'true';
 
     const resetDeleteConfirm = (palette: HTMLElement): void => {
@@ -12,31 +13,15 @@
         if (confirm) confirm.hidden = true;
     };
 
-    const closePalettes = (except: HTMLElement | null = null): void => {
-        document.querySelectorAll<HTMLElement>('[data-palette]').forEach((palette) => {
-            if (palette !== except) {
-                palette.hidden = true;
-                resetDeleteConfirm(palette);
-            }
-        });
-        document.querySelectorAll<HTMLElement>('[data-palette-toggle]').forEach((toggle) => {
-            toggle.setAttribute('aria-expanded', 'false');
-        });
-    };
+    const palettes = createPopoverGroup({
+        root: '[data-palette-root]',
+        toggle: '[data-palette-toggle]',
+        panel: '[data-palette]',
+        onClose: resetDeleteConfirm,
+    });
 
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) return;
-
-        const toggle = event.target.closest<HTMLButtonElement>('[data-palette-toggle]');
-        if (toggle) {
-            const palette = toggle.closest('[data-palette-root]')?.querySelector<HTMLElement>('[data-palette]');
-            if (!palette) return;
-            const willOpen = palette.hidden;
-            closePalettes(palette);
-            palette.hidden = !willOpen;
-            toggle.setAttribute('aria-expanded', String(willOpen));
-            return;
-        }
 
         const deleteStart = event.target.closest<HTMLButtonElement>('[data-palette-delete-start]');
         if (deleteStart) {
@@ -50,7 +35,7 @@
         const deleteConfirm = event.target.closest<HTMLButtonElement>('[data-palette-delete-confirm]');
         if (deleteConfirm) {
             deleteConfirm.dispatchEvent(new CustomEvent('color-palette:delete', { bubbles: true }));
-            closePalettes();
+            palettes.closeAll();
             return;
         }
 
@@ -67,7 +52,7 @@
                     inactive: swatch.dataset.paletteInactive === 'true',
                 },
             }));
-            closePalettes();
+            palettes.closeAll();
             return;
         }
 
@@ -77,15 +62,7 @@
                 bubbles: true,
                 detail: { path: icon.dataset.paletteIcon ?? '' },
             }));
-            closePalettes();
-            return;
+            palettes.closeAll();
         }
-
-        if (!event.target.closest('[data-palette-root]')) closePalettes();
     });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closePalettes();
-    });
-})();
-
+}

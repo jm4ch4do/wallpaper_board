@@ -34,7 +34,7 @@
         const templateRow = template.content.firstElementChild;
         if (!templateRow) throw new Error('Missing todo row template');
         const row = templateRow.cloneNode(true) as HTMLElement;
-        requireElement<HTMLElement>(row, '[data-todo-label]').textContent = label;
+        requireElement<HTMLElement>(row, '[data-editable-title]').textContent = label;
         requireElement<HTMLElement>(row, '[data-todo-toggle]').setAttribute('aria-label', `Mark "${label}" as done`);
         requireElement<HTMLElement>(row, '[data-editable-title-edit]').setAttribute('aria-label', `Rename ${label}`);
         requireElement<HTMLElement>(row, '[data-todo-delete]').setAttribute('aria-label', `Delete "${label}"`);
@@ -103,9 +103,9 @@
         if (input) closeTodoInput(input);
     });
 
-    // Keep each group's add button label in step with its renamed title
+    // Keep each group's add button label in step with its renamed title (task renames bubble through here too, so skip them)
     document.addEventListener('editable-title:change', (event) => {
-        if (!(event.target instanceof Element)) return;
+        if (!(event.target instanceof Element) || !event.target.closest('summary')) return;
         const group = event.target.closest<HTMLDetailsElement>('[data-todo-group]');
         const add = group?.querySelector<HTMLElement>('[data-todo-add-button]');
         const text = (event as CustomEvent<{ text: string }>).detail.text;

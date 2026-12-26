@@ -11,9 +11,11 @@ interface Props {
     /** Most lines a multiline title can show or be edited to. */
     maxLines?: number;
     class?: string;
+    /** Colour classes for the pencil (normal and hover). The pencil still only shows on hover. */
+    pencilClass?: string;
 }
 
-const { text, maxLength = 60, multiline = false, maxLines = 3, class: className } = Astro.props;
+const { text, maxLength = 60, multiline = false, maxLines = 3, class: className, pencilClass = 'text-[#173e63] hover:text-[#2f6aa3]' } = Astro.props;
 ---
 
 <span data-editable-title-root class:list={['group/title flex min-w-0', multiline ? 'items-start' : 'items-center']}>
@@ -28,7 +30,7 @@ const { text, maxLength = 60, multiline = false, maxLines = 3, class: className 
         type="button"
         data-editable-title-edit
         aria-label={`Rename ${text}`}
-        class="ml-0 mr-0 flex size-5 flex-none cursor-pointer items-center justify-center text-[#173e63] opacity-0 transition-opacity hover:text-[#2f6aa3] group-hover/title:opacity-100 focus-visible:opacity-100"
+        class:list={["ml-0 mr-0 flex size-5 flex-none cursor-pointer items-center justify-center opacity-0 transition-opacity group-hover/title:opacity-100 focus-visible:opacity-100", pencilClass]}
     >
         <svg class="size-[14px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
