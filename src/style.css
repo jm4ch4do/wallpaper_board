@@ -156,3 +156,11 @@ body {
 [data-project-card][data-drop-side='after'] {
     box-shadow: 6px 0 0 0 #7dd3fc;
 }
+
+[data-footer-stat][data-drop-side='before'] {
+    box-shadow: -6px 0 0 0 #7dd3fc;
+}
+
+[data-footer-stat][data-drop-side='after'] {
+    box-shadow: 6px 0 0 0 #7dd3fc;
+}

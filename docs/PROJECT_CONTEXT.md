@@ -34,7 +34,7 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 
 1. Left panel (1444px): `Header`, `CurrentMission`, two `CardsRow` (`projectCards`, `extraCards`).
 2. Middle panel: `TailwindRoadmapPanel`.
-3. Footer under 1 + 2: `footer-stats/` (`FooterStats`).
+3. Footer under 1 + 2: `footer-stats/` (`FooterStats`). Dynamic stats (1444px wide, ending at the 20px gap between panels 1 and 2) are draggable by their grip and deletable from their palette. "+ Add stat" lives in the header board menu (`card-menu/`). The fixed quote ("One more step. Every day.", `footer-quote/`) sits right of that gap; its icon, colour and text are editable, but it cannot be dragged or deleted.
 4. Right panel (382px, full height): `AccentMasteryPanel`.
 
 ### Data files -> components

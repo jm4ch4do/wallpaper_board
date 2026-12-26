@@ -1,31 +1,18 @@
 ---
-import { footerStats, footerIcons, footerQuote } from '../../data/footerStats';
-import ColorPalette from '../color-palette/index.astro';
-import EditableTitle from '../editable-title/index.astro';
-import { paletteColors } from '../project-card/templates';
+import { footerStats, footerQuote, blankFooterStat } from '../../data/footerStats';
+import Stat from './Stat.astro';
+import Quote from '../footer-quote/index.astro';
 ---
 
-<footer class="flex h-[100px] flex-none items-center justify-between rounded-lg border border-[#868D9D] bg-[#000A1C] px-10">
-    {footerStats.map((stat) => (
-        <div data-footer-stat class="flex items-center gap-3" style={`--tone: ${stat.color}`}>
-            <ColorPalette colors={paletteColors} selected={stat.color} icons={footerIcons} placement="up">
-                <button type="button" data-palette-toggle aria-label={`Change ${stat.label} colour and icon`} aria-expanded="false" class="flex cursor-pointer rounded p-1 transition-colors duration-200 hover:bg-white/10">
-                    <svg class="size-8 text-(--tone)" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path data-footer-icon stroke-linecap="round" stroke-linejoin="round" d={stat.iconPath} />
-                    </svg>
-                </button>
-            </ColorPalette>
-            <div>
-                <p><EditableTitle text={stat.label} maxLength={20} class="text-[10px] font-semibold tracking-[0.3em] text-(--tone)" /></p>
-                <p class="text-xl font-bold text-white"><EditableTitle text={stat.value} maxLength={20} class="text-xl font-bold text-white" /></p>
-            </div>
-        </div>
-    ))}
-    <div class="flex items-center gap-3">
-        <svg class="size-8 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d={footerQuote.iconPath} />
-        </svg>
-        <p class="text-lg text-cyan-300 italic">"{footerQuote.text}"</p>
+<footer class="flex h-[100px] flex-none items-center rounded-lg border border-[#868D9D] bg-[#000A1C]">
+    <!-- Dynamic stats: 1444px wide so they end at the same gap that splits the CRM panel from the TODO panel -->
+    <div data-footer-stats class="flex w-[1444px] flex-none items-center justify-between px-10">
+        {footerStats.map((stat) => <Stat stat={stat} />)}
     </div>
+    <Quote quote={footerQuote} />
+    <template data-footer-stat-template>
+        <Stat stat={blankFooterStat} />
+    </template>
     <script is:inline src="./js/components/footer-stats/index.client.js" defer></script>
+    <script is:inline src="./js/components/footer-stats/drag.client.js" defer></script>
 </footer>

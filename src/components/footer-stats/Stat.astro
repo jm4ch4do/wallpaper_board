@@ -1,0 +1,32 @@
+---
+import type { FooterStat } from "../../data/footerStats";
+import { footerIcons } from "../../data/footerStats";
+import ColorPalette from "../color-palette/index.astro";
+import EditableTitle from "../editable-title/index.astro";
+import { paletteColors } from "../project-card/templates";
+
+interface Props {
+    stat: FooterStat;
+}
+
+const { stat } = Astro.props;
+---
+
+<div data-footer-stat class="flex items-center gap-3" style={`--tone: ${stat.color}`}>
+    <svg data-drag-handle class="h-4 w-2.5 flex-none cursor-grab text-slate-600 transition-colors duration-200 hover:text-slate-300" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true">
+        <circle cx="2.5" cy="2.5" r="1.3" /><circle cx="7.5" cy="2.5" r="1.3" />
+        <circle cx="2.5" cy="8" r="1.3" /><circle cx="7.5" cy="8" r="1.3" />
+        <circle cx="2.5" cy="13.5" r="1.3" /><circle cx="7.5" cy="13.5" r="1.3" />
+    </svg>
+    <ColorPalette colors={paletteColors} selected={stat.color} icons={footerIcons} placement="up" deletable>
+        <button type="button" data-palette-toggle aria-label={`Change ${stat.label} colour and icon`} aria-expanded="false" class="flex cursor-pointer rounded p-1 transition-colors duration-200 hover:bg-white/10">
+            <svg class="size-8 text-(--tone)" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path data-footer-icon stroke-linecap="round" stroke-linejoin="round" d={stat.iconPath} />
+            </svg>
+        </button>
+    </ColorPalette>
+    <div>
+        <p><EditableTitle text={stat.label} maxLength={20} class="text-[10px] font-semibold tracking-[0.3em] text-(--tone)" /></p>
+        <p class="text-xl font-bold text-white"><EditableTitle text={stat.value} maxLength={20} class="text-xl font-bold text-white" /></p>
+    </div>
+</div>

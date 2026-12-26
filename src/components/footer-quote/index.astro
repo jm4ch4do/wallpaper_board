@@ -1,0 +1,26 @@
+---
+import type { FooterQuote } from "../../data/footerStats";
+import { footerIcons } from "../../data/footerStats";
+import ColorPalette from "../color-palette/index.astro";
+import EditableTitle from "../editable-title/index.astro";
+import { paletteColors } from "../project-card/templates";
+
+interface Props {
+    quote: FooterQuote;
+}
+
+const { quote } = Astro.props;
+---
+
+<!-- Fixed quote: not draggable, not deletable, not part of the stats row -->
+<div data-footer-fixed class="flex flex-1 items-center justify-end gap-3 px-10" style={`--tone: ${quote.color}`}>
+    <ColorPalette colors={paletteColors} selected={quote.color} icons={footerIcons} placement="up">
+        <button type="button" data-palette-toggle aria-label="Change quote colour and icon" aria-expanded="false" class="flex cursor-pointer rounded p-1 transition-colors duration-200 hover:bg-white/10">
+            <svg class="size-8 text-(--tone)" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path data-footer-icon stroke-linecap="round" stroke-linejoin="round" d={quote.iconPath} />
+            </svg>
+        </button>
+    </ColorPalette>
+    <p class="flex items-center text-lg italic text-(--tone)"><EditableTitle text={quote.text} maxLength={60} class="text-lg italic text-(--tone)" /></p>
+    <script is:inline src="./js/components/footer-quote/index.client.js" defer></script>
+</div>

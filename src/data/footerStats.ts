@@ -62,7 +62,22 @@ export const footerStats: FooterStat[] = [
     },
 ];
 
-export const footerQuote = {
+// Stat added from the board menu
+export const blankFooterStat: FooterStat = {
+    color: '#868D9D',
+    iconPath: iconPaths.clock,
+    label: 'NEW STAT',
+    value: '0',
+};
+
+export interface FooterQuote {
+    color: string;
+    iconPath: string;
+    text: string;
+}
+
+export const footerQuote: FooterQuote = {
+    color: '#22d3ee',
     iconPath: 'm3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z',
-    text: 'One more step. Every day.',
+    text: '"One more step. Every day."',
 };
