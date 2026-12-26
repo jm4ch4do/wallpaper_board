@@ -1,6 +1,6 @@
 ---
-import LongList2Item from "./LongList2Item.astro";
-import type { AccentStep } from "../data/longList2Steps";
+import StepItem from "../step-item/index.astro";
+import type { AccentStep } from "../../data/longList2Steps";
 
 interface Props {
     title: string;
@@ -16,7 +16,7 @@ const { title, items, footerText = "" } = Astro.props as Props;
 >
     <p class="section-title tracking-[0.03em]">{title}</p>
     <div class="relative mt-4 flex flex-col gap-1.5">
-        {items.map((step, index) => <LongList2Item {...step} index={index} />)}
+        {items.map((step, index) => <StepItem {...step} shape="circle" index={index} />)}
     </div>
     {
         footerText && (

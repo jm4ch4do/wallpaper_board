@@ -25,8 +25,8 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 
 ### Shared components
 
-- `BoardFrame` — the outer frame between the page background and `<main>`; both pages use it.
-- `DisplaySwitch` — the fixed bottom-right link to the other page (see above).
+- `board-frame/` (`BoardFrame`) — the outer frame between the page background and `<main>`; both pages use it.
+- `display-switch/` (`DisplaySwitch`) — the fixed bottom-right link to the other page (see above).
 
 ### Page layout (`index.astro`)
 
@@ -43,8 +43,8 @@ Links between the two pages go through `DisplaySwitch` (`to="standard" | "wide"`
 | --- | --- | --- |
 | `lectures.ts` | `lectures`, `lectureColumns` (split 5 / rest) | `CurrentMission` -> `LectureColumn` -> `LectureBullet` |
 | `projectCards.ts` | `projectCards`, `extraCards` | `project-card/CardsRow.astro` -> `project-card/index.astro` -> `Hexagon`, `Squares`, `Counter` |
-| `roadmapSteps.ts` | `roadmapSteps` | `TailwindRoadmapPanel` -> `RoadmapStepItem` |
-| `accentSteps.ts` | `accentSteps` | `AccentMasteryPanel` -> `AccentStepItem` |
+| `roadmapSteps.ts` | `roadmapSteps` | `tailwind-roadmap-panel` -> `step-item` (shape `square`) |
+| `longList2Steps.ts` | `accentSteps` | `long-list2-panel` -> `step-item` (shape `circle`) |
 | `footerStats.ts` | `footerStats`, `footerQuote` | `FooterStats` |
 | `todoList.ts` | `todoGroups` (group keys/titles, display order), `todoTasks` | `index.astro` -> `Group.astro` -> `Item.astro` |
 
@@ -107,7 +107,7 @@ The Octos packaging that used to live in this repo (`manifest.json`, `config.jso
 - TypeScript is strict-ish (`tsconfig.json`); keep data typed with the file's interface.
 - Always write new code in TypeScript, never plain JS. Browser scripts are `*.client.ts` files that compile to `public/js/**/*.client.js` via `tsconfig.client.json` (`npm run build:client`, run automatically by `dev` and `build`).
 - Client scripts must not use `import`/`export` (Chrome blocks ES modules on `file://`). Wrap each file in an IIFE and keep its helpers local, since each file is loaded as a classic script.
-- Component folder structure (`src/components/<name>/`, same for every component):
+- Component folder structure (`src/components/<name>/`, same for every component, even one-file components like `board-frame/index.astro`; do not leave new components loose in `src/components/`):
   - `index.astro`: the root. Pages import this file.
   - `<Part>.astro`: child parts, PascalCase, next to `index.astro`.
   - `index.client.ts`: behavior for `index.astro`, loaded by it.

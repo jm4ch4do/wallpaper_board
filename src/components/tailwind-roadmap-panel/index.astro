@@ -1,6 +1,6 @@
 ---
-import RoadmapStepItem from "./RoadmapStepItem.astro";
-import { roadmapSteps } from "../data/roadmapSteps";
+import StepItem from "../step-item/index.astro";
+import { roadmapSteps } from "../../data/roadmapSteps";
 ---
 
 <aside
@@ -8,6 +8,6 @@ import { roadmapSteps } from "../data/roadmapSteps";
 >
     <p class="section-title tracking-[0.04em]">TAILWIND COURSE ROADMAP</p>
     <div class="mt-4 flex flex-1 flex-col justify-between">
-        {roadmapSteps.map((step) => <RoadmapStepItem {...step} />)}
+        {roadmapSteps.map((step) => <StepItem {...step} shape="square" />)}
     </div>
 </aside>

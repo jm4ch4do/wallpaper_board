@@ -78,8 +78,8 @@ Legend: `#` filled square, `.` empty square, `*` active lecture, `o` upcoming le
 
 | Component | Used in | Data file | Renders |
 |-----------|---------|-----------|---------|
-| `DisplaySwitch` | `index.astro`, `wide-display.astro` | none (props) | Fixed bottom-right link to the other page |
-| `BoardFrame` | `index.astro`, `wide-display.astro` | none | Outer frame around `<main>` (slot) |
+| `display-switch/` (`DisplaySwitch`) | `index.astro`, `wide-display.astro` | none (props) | Fixed bottom-right link to the other page |
+| `board-frame/` (`BoardFrame`) | `index.astro`, `wide-display.astro` | none | Outer frame around `<main>` (slot) |
 | `Header` | `index.astro`, `wide-display.astro` | none | Title, subtitle, tagline, tailwindcss badge |
 | `CurrentMission` | `index.astro`, `wide-display.astro` | `lectures.ts` | Current mission, lecture columns, progress ring |
 | `project-card/CardsRow.astro` | `index.astro`, `wide-display.astro` | `projectCards.ts` | Two rows of project cards |

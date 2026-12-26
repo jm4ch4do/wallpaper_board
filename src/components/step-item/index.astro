@@ -1,0 +1,64 @@
+---
+import type { RoadmapStep } from '../../data/roadmapSteps';
+
+interface Props {
+    number: number;
+    label: string;
+    squares: string[];
+    shape: 'square' | 'circle';
+    colorState?: RoadmapStep['colorState'];
+    index?: number;
+}
+
+const { number, label, squares, shape, colorState = 'slate', index = 0 } = Astro.props;
+
+const isCircle = shape === 'circle';
+const hueFilter = `filter: hue-rotate(${index * 4}deg)`;
+
+const colorMap: Record<RoadmapStep['colorState'], { border: string; text: string }> = {
+    green: { border: 'border-green-500', text: 'text-green-400' },
+    cyan: { border: 'border-cyan-400', text: 'text-cyan-300' },
+    purple: { border: 'border-purple-400', text: 'text-purple-300' },
+    slate: { border: 'border-slate-500', text: 'text-slate-400' },
+};
+const { border, text } = colorMap[colorState];
+
+const numberShapeClasses = isCircle
+    ? ['rounded-full', 'border-cyan-400', 'bg-cyan-400/15', 'text-cyan-300']
+    : ['rounded-md', border, text];
+
+// Circle squares carry the click hooks that app.client.ts wires up.
+const mapSquareVariant = (variant: string) => {
+    if (variant === '') return '';
+    if (variant === 'e') return 'e-c';
+    if (variant === 'f') return 'f-c';
+    return variant;
+};
+---
+
+<div class="flex items-center gap-3 rounded-lg border border-[#22314d] p-3">
+    <div
+        class:list={['flex', 'size-12', 'flex-none', 'items-center', 'justify-center', 'border-2', 'text-xl', 'font-bold', ...numberShapeClasses]}
+        style={isCircle ? hueFilter : undefined}
+    >
+        {number}
+    </div>
+    <div class="min-w-0 flex-1">
+        <p class="truncate text-slate-200">{label}</p>
+        <div
+            class="mt-2 flex gap-1.5"
+            style={isCircle ? hueFilter : undefined}
+            data-accent-step-squares={isCircle ? '' : undefined}
+        >
+            {
+                squares.map((variant, squareIndex) => (
+                    <span
+                        class:list={['sq', 'sq-xs', ...(isCircle ? ['cursor-pointer'] : []), mapSquareVariant(variant)]}
+                        data-square-index={isCircle ? squareIndex : undefined}
+                        data-square-state={isCircle ? (variant === '' || variant === 'e' ? 'empty' : 'filled') : undefined}
+                    />
+                ))
+            }
+        </div>
+    </div>
+</div>

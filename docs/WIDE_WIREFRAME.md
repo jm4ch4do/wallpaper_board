@@ -71,4 +71,4 @@ Visual map of `src/pages/wide-display.astro` and the components it renders. `x N
 ## Notes
 
 - The layout matches the real page: the CRM panel and roadmap sit side by side, the footer runs under them, and the accent panel is on the far right at full height.
-- Code names: `LongList2Panel` and `LongList2Item` (data in `longList2Steps.ts`). `AccentStepItem.astro` and `data/accentSteps.ts` exist but are not used.
+- Code names: `long-list2-panel` (data in `longList2Steps.ts`) and `step-item` with `shape="circle"`. `tailwind-roadmap-panel` uses `step-item` with `shape="square"`. `data/accentSteps.ts` exists but is not used.
